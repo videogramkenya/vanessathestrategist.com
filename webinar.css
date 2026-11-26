@@ -120,6 +120,7 @@ html{overflow-x:hidden}
 .sl-nm{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:18px;font-weight:800}
 .sl-tie{font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px;font-weight:700;color:var(--ink2);border:1px solid var(--rule);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
 .sl-hero .sl-fixl{margin-top:8px}
+.sl-lk .sl-note{font-size:14px;color:var(--ink2);font-style:italic;margin-top:8px}
 .sl-tag{display:inline-block;font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px;font-weight:700;color:#fff;background:#a1004d;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
 .sl-sc{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;white-space:nowrap}
 .sl-ok{color:#1f6b4a}.sl-watch{color:#8a5a00}.sl-bad{color:#b3261e}

@@ -140,12 +140,12 @@
             "About 1 in 10 people who message you buy, so many of the people your ads bring are browsing.",
             "About 1 in 5 people who message you buy, close to the shop we studied.",
             "More than 1 in 4 people who message you buy. That is a healthy rate.",
-            "You don't know how many of the people who message you buy, so you cannot yet tell browsers from buyers. Worth checking."],
+            "You don't know how many of the people who message you buy, so you cannot yet tell browsers from buyers."],
       none: ["Fewer than 1 in 20 people who message you buy, so most of the people who reach you are browsing.",
              "About 1 in 10 people who message you buy, so many of the people who reach you are browsing.",
              "About 1 in 5 people who message you buy, close to the shop we studied.",
              "More than 1 in 4 people who message you buy. That is a healthy rate.",
-             "You don't know how many of the people who message you buy, so you cannot yet tell browsers from buyers. Worth checking."]
+             "You don't know how many of the people who message you buy, so you cannot yet tell browsers from buyers."]
     },
     speed: ["New messages get a real reply within a few minutes.",
             "New messages get a real reply within the hour.",
@@ -163,8 +163,11 @@
     attr: { ads: ["You cannot say which ad produced your recent orders.",
                   "You can say which ad produced an order only roughly, by guessing.",
                   "You can say exactly which ad produced your recent orders."],
-            /* no ads: the "which ad" answer still counts in the score (Vanessa's maths) but is never worded */
-            none: "This area also counts whether you can tell where each order came from." },
+            /* no ads: the "which ad" answer still counts in the score (Vanessa's maths); it is worded as where
+               orders come from, never as ads */
+            none: ["You said you cannot tell where each order came from, and that answer counts here.",
+                   "You said you can tell where an order came from only roughly, and that answer counts here.",
+                   "You said you can tell exactly where each order came from."] },
     paid: ["Orders are not checked against the till.",
            "Orders are checked against the till by hand, sometimes.",
            "Every order is checked against the till."],
@@ -179,7 +182,11 @@
              "Between 1 and 3 in 10 orders come from people who bought before.",
              "More than 3 in 10 orders come from people who bought before. That is a healthy share."],
     fixNoAds: { 0: "Shape what you post and share around the people who buy, not the people who scroll.",
-                3: "One record from first message to confirmed payment, checked against the till." }
+                3: "One record from first message to confirmed payment, checked against the till." },
+    /* a no-ads shop that already checks every order is not offered till checking again */
+    fixNoAdsPaid: "Note where each order came from (a post, a share, a returning customer) next to the order you already check.",
+    /* the weakest of six where every answer behind it was already the best one: nothing to fix */
+    nothing: "From your answers, nothing needs fixing here. It is simply the lowest of six good scores."
   };
 
   function hasAds(a) { return a.ads !== 0; }
@@ -191,11 +198,21 @@
     if (k === 0) return WORDS.rate[ads ? "ads" : "none"][a.rate];
     if (k === 1) return WORDS.speed[a.speed] + " " + WORDS.night[a.night];
     if (k === 2) return WORDS.follow[a.follow];
-    if (k === 3) return ads ? WORDS.attr.ads[a.attr] + " " + WORDS.paid[a.paid] : WORDS.paid[a.paid] + " " + WORDS.attr.none;
+    if (k === 3) return ads ? WORDS.attr.ads[a.attr] + " " + WORDS.paid[a.paid] : WORDS.paid[a.paid] + " " + WORDS.attr.none[a.attr];
     if (k === 4) return WORDS.cap[ads ? "ads" : "none"][a.cap];
     return WORDS.repeat[a.repeat];
   }
-  function fixLine(a, k) { return (!hasAds(a) && WORDS.fixNoAds[k]) || LEAKS[k].fix; }
+  /* The best option of each question that feeds a leak (index into Q's options). */
+  var BEST = { rate: 3, speed: 0, night: 3, follow: 3, attr: 2, paid: 2, cap: 2, repeat: 3 };
+  var FEEDS = { 0: ["rate"], 1: ["speed", "night"], 2: ["follow"], 3: ["attr", "paid"], 4: ["cap"], 5: ["repeat"] };
+  function allBest(a, k) { return FEEDS[k].every(function (id) { return a[id] === BEST[id]; }); }
+  function fixLine(a, k) {
+    if (allBest(a, k)) return WORDS.nothing;
+    if (k === 3 && !hasAds(a) && a.paid === 2) return WORDS.fixNoAdsPaid;
+    return (!hasAds(a) && WORDS.fixNoAds[k]) || LEAKS[k].fix;
+  }
+  /* Totals under this are not stated: too small to matter to a shop (round 4 finding 3). */
+  var FLOOR = 5000;
 
   /* The whole result as text, no page code, so it can be checked for every answer set. */
   function view(a, r) {
@@ -203,25 +220,29 @@
     var layout = top >= 65 ? "leaking" : (top >= 38 ? "watch" : "healthy");
     var est = "KES " + fmt(r.total * 0.6) + " to " + fmt(r.total) + " a month";
     var v = { layout: layout, cards: [] };
+    var big = r.total >= FLOOR;
     if (layout === "leaking") {
-      v.h2 = "You’re leaking an estimated " + est + ".";
-      v.lead = (hasAds(a) ? "That is revenue the business is already paying to attract and is not collecting."
-                          : "That is revenue from people who already reach you that is not being collected.") +
-               " Your two weakest areas, from your answers, are marked below.";
+      v.h2 = big ? "You’re leaking an estimated " + est + "." : "Some areas are leaking badly.";
+      v.lead = (big ? (hasAds(a) ? "That is revenue the business is already paying to attract and is not collecting. "
+                                 : "That is revenue from people who already reach you that is not being collected. ") : "") +
+               "Your two weakest areas, from your answers, are marked below.";
     } else if (layout === "watch") {
       v.h2 = "Nothing is leaking badly, but some areas need watching.";
       v.lead = "Your two weakest areas, from your answers, are marked below." +
-               (r.total >= 1 ? " Closing every gap on your answers could be worth about " + est + " in all." : "");
+               (big ? " Closing every gap could be worth about " + est + " in all, from your answers." : "");
     } else {
       v.h2 = "Nothing here is badly broken.";
-      v.lead = "On your own answers, all six are holding. Your weakest area is below: still the first place to look, but it is not urgent. You do not have a leak problem, you have an optimisation problem, and those are worth less than people claim.";
+      v.lead = "From your answers, all six are holding. Your weakest area is below: still the first place to look, but it is not urgent. You do not have a leak problem, you have an optimisation problem, and those are worth less than people claim.";
     }
     var w = r.order[0];
-    v.hero = { name: LEAKS[w].n, line: cardLine(a, w), fixLabel: layout === "healthy" ? "To tighten it:" : "The fix:", fix: fixLine(a, w) };
+    v.hero = { name: LEAKS[w].n, line: cardLine(a, w), fixLabel: allBest(a, w) ? "" : (layout === "healthy" ? "To tighten it:" : "The fix:"), fix: fixLine(a, w) };
     var enqKnown = a.enq !== 5, rateKnown = a.rate !== 4;
-    v.recap = "Worked from your answers: about " + fmt(r.enq) + " enquiries a month" + (enqKnown ? "" : " (assumed from your revenue, as you did not know)") +
-              ", " + Math.round(r.rate * 100) + "% of them buying" + (rateKnown ? "" : " (assumed, as you did not know)") +
-              ", average order KES " + fmt(r.aov) + ".";
+    var known = [], guessed = [];
+    (enqKnown ? known : guessed).push("about " + fmt(r.enq) + " enquiries a month" + (enqKnown ? "" : " (from your revenue)"));
+    (rateKnown ? known : guessed).push(Math.round(r.rate * 100) + "% of " + (enqKnown ? "them" : "enquiries") + " buying");
+    known.push("average order KES " + fmt(r.aov));
+    v.recap = "Worked from your answers: " + known.join(", ") + "." +
+              (guessed.length ? " Assumed, as you did not know: " + guessed.join(" and ") + "." : "");
     var s0 = r.scores[r.order[0]], s1 = r.scores[r.order[1]];
     r.order.forEach(function (k, i) {
       var s = r.scores[k], tags = [];
@@ -230,10 +251,10 @@
       else if (s === s1) tags.push("same score as second weakest");
       var cost = "";
       if (r.cost[k] > 0) cost = (band(s) === "ok" ? "Room to gain: about KES " : "Estimated leak: about KES ") + fmt(r.cost[k]) + " a month";
-      else if (r.cost[k] === -1) cost = band(s) === "ok" ? "No figure: this area costs nothing directly, it is how you see the other five"
-                                                       : "No figure: this is the leak that hides the other five";
+      else if (r.cost[k] === -1) cost = band(s) === "ok" ? "No figure: this area costs nothing directly. It is how you see the other five."
+                                                       : "No figure: this is the leak that hides the other five.";
       v.cards.push({ k: k, label: "Leak " + (k < 9 ? "0" : "") + (k + 1), name: LEAKS[k].n, band: band(s), bandWord: bandWord(s), score: s,
-                     tags: tags, line: i === 0 ? "" : cardLine(a, k), cost: cost });
+                     tags: tags, line: i === 0 ? "" : cardLine(a, k), cost: cost, note: r.cost[k] === -1 });
     });
     return v;
   }
@@ -319,18 +340,19 @@
     var link = whatsappLink(C.whatsappNumber || "", text);
     var v = view(ans, r);
     var h = '<p class="eyebrow">Your scorecard</p><h2>' + esc(v.h2) + '</h2><p class="lead">' + esc(v.lead) + '</p>';
-    h += '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(v.hero.name) + '</p><p>' + esc(v.hero.line) + '</p><p class="sl-fixl"><b>' + esc(v.hero.fixLabel) + '</b> ' + esc(v.hero.fix) + '</p></div>';
+    h += '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(v.hero.name) + '</p><p>' + esc(v.hero.line) + '</p><p class="sl-fixl">' + (v.hero.fixLabel ? '<b>' + esc(v.hero.fixLabel) + '</b> ' : '') + esc(v.hero.fix) + '</p></div>';
     h += '<div class="sl-send-top">' + sendButton(link, "sl-send-top") + '<p class="small">Your result, in one message, to us on WhatsApp. You can read it before you send it.</p></div>';
     h += '<p class="sl-recap">' + esc(v.recap) + '</p>';
     h += '<p class="sl-scale">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. The score is not the money: the shilling figure under each area is the estimate. Where areas share a score, the lower leak number is listed first.</p>';
     h += '<ul class="sl-leaks">';
     v.cards.forEach(function (c, i) {
-      var tag = c.tags.map(function (t, j) { return '<span class="' + (j === 0 && i < 2 ? 'sl-tag' : 'sl-tie') + '">' + esc(t) + '</span>'; }).join(' ');
-      h += '<li class="sl-lk' + (i < 2 ? ' sl-worst' : '') + '"><p class="sl-ln">' + c.label + (tag ? ' ' + tag : '') + '</p>';
+      var calmTags = v.layout === "healthy";
+      var tag = c.tags.map(function (t, j) { return '<span class="' + (j === 0 && i < 2 && !calmTags ? 'sl-tag' : 'sl-tie') + '">' + esc(t) + '</span>'; }).join(' ');
+      h += '<li class="sl-lk' + (i < 2 && !calmTags ? ' sl-worst' : '') + '"><p class="sl-ln">' + c.label + (tag ? ' ' + tag : '') + '</p>';
       h += '<div class="sl-top"><span class="sl-nm">' + esc(c.name) + '</span><span class="sl-sc sl-' + c.band + '">' + c.bandWord + ' &middot; ' + c.score + ' of 100</span></div>';
       h += '<div class="sl-track" aria-hidden="true"><div class="sl-fill sl-bg-' + c.band + '" style="width:' + c.score + '%"></div></div>';
       if (c.line) h += '<p>' + esc(c.line) + '</p>'; /* the weakest one's line is in the box above */
-      if (c.cost) h += '<p class="sl-cost">' + esc(c.cost) + '</p>';
+      if (c.cost) h += '<p class="' + (c.note ? 'sl-note' : 'sl-cost') + '">' + esc(c.cost) + '</p>';
       h += '</li>';
     });
     h += '</ul>';
@@ -344,7 +366,7 @@
     h += '<button class="sl-ghost" type="button" id="sl-again">Start again</button>';
     res.innerHTML = h;
     quiz.hidden = true; res.hidden = false;
-    keepInView(true);
+    box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); /* always: same place every time */
     var hd = res.querySelector("h2"); if (hd) { hd.setAttribute("tabindex", "-1"); try { hd.focus({ preventScroll: true }); } catch (e) {} }
     track("scorecard_complete", { worst_1: LEAKS[r.worst[0]].n, worst_2: LEAKS[r.worst[1]].n });
     ["sl-send-top", "sl-send"].forEach(function (id) {
