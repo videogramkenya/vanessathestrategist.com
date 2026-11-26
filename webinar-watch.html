@@ -34,170 +34,95 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P5KF3FN9" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header><a href="https://www.vanessathestrategist.com/" aria-label="Vanessa The Strategist home"><img class="brand-logo" src="https://www.vanessathestrategist.com/logo-vanessa-gold.png" alt="Vanessa The Strategist"></a></header>
 <main>
+<!-- Ticket #065, 26 Nov 2026: page wording from Vanessa's Launch Pack v3, section 03, adapted to a page that keeps the
+     sign-up. Proof figures checked against our record of that shop (read 17 Nov 2026; see ticket #065).
+     The shop is never named. Nothing sits between the video and the scorecard (Alex, 26 Nov 2026).
+     The CommerceOS application moved to /webinar/apply. -->
 <section class="watch">
 <p class="eyebrow">Free 9-minute training</p>
-<h1>Why More Leads Aren&rsquo;t Turning Into More Sales</h1>
+<h1 class="sl-h1">In three weeks, 768 people messaged a Nairobi shop. 157 of them placed an order.</h1>
+<p class="lead">Nobody on that team could tell you what happened to the other 611.</p>
+<p>If you sell through Instagram DMs and WhatsApp, this is your business too. The enquiries arrive. Somebody answers the ones they can get to. The rest go quiet, and the shop moves on, because there is nothing holding them.</p>
+<p class="sl-read">We read all 10,348 messages. Here is what we found.</p>
 <div class="player" id="player"></div>
-<noscript><p class="small">Please turn on JavaScript to watch the training.</p></noscript>
+<noscript><p class="small">Please turn on JavaScript to watch the training and use the scorecard.</p></noscript>
 </section>
-<section class="after">
-<p class="eyebrow">Your next step</p>
-<h2>What could your shop do in the next 90 days?</h2>
-<p class="lead">Your next stage of growth needs more than demand. It needs a revenue operation that turns demand into measurable sales.</p>
-<button type="button" class="button" data-cta="top" data-scroll="apply">Get my revenue growth assessment <span aria-hidden="true">&rarr;</span></button>
-</section>
-<section class="blk">
-<p class="eyebrow">The CommerceOS Revenue Growth Assessment</p>
-<h2>We look at everything between your ad and a completed sale.</h2>
-<div class="cards">
-<div class="c"><span class="n">01</span><h3>Demand generation and creative</h3><p>Is your advertising attracting the right customers?</p></div>
-<div class="c"><span class="n">02</span><h3>Customer conversion</h3><p>What happens after someone enquires about your product?</p></div>
-<div class="c"><span class="n">03</span><h3>Follow-up and nurturing</h3><p>What happens to customers who aren&rsquo;t ready to buy yet?</p></div>
-<div class="c"><span class="n">04</span><h3>Sales pipeline and revenue intelligence</h3><p>Can you trace your ad spend all the way to a completed sale?</p></div>
-<div class="c"><span class="n">05</span><h3>Order management and fulfilment</h3><p>Can your team, stock and delivery support more orders?</p></div>
-<div class="c"><span class="n">06</span><h3>Retention and revenue expansion</h3><p>What happens after the first purchase?</p></div>
+<section class="sl" id="sl-root" aria-labelledby="sl-title">
+<div id="sl-intro">
+<p class="eyebrow">The Six Leaks Scorecard</p>
+<h2 id="sl-title">Which two are costing you most?</h2>
+<p class="lead">Twelve questions about your own numbers. Three minutes. You get a score on each of the six, the two that are worst, and roughly what they are costing you a month.</p>
+<button type="button" class="button" id="sl-start">Start the scorecard <span aria-hidden="true">&rarr;</span></button>
 </div>
-</section>
-<section class="blk">
-<p class="eyebrow">Why work with us</p>
-<h2>We look at what happens after the ad works.</h2>
-<div class="stats">
-<div class="s"><div class="big">7 years</div><div class="l">in live advertising accounts</div></div>
-<div class="s"><div class="big">100+</div><div class="l">brands built across 9 industries</div></div>
-<div class="s"><div class="big">200+</div><div class="l">SME owners trained</div></div>
-<div class="s"><div class="big">50</div><div class="l">corporate teams trained</div></div>
-<div class="s"><div class="big">50+</div><div class="l">masterclasses delivered</div></div>
+<div id="sl-quiz" hidden>
+<div class="sl-prog">
+<p class="sl-plabel" id="sl-plabel">Question 1 of 12</p>
+<div class="sl-bar" id="sl-pbar" role="progressbar" aria-label="Scorecard progress" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1"><div class="sl-pfill" id="sl-pfill"></div></div>
 </div>
-<div class="tenx">
-<div class="big">Up to 10X</div>
-<p>in attributed revenue against ad spend on ecommerce campaigns: KES 10 in attributed sales for every KES 1 invested in advertising.</p>
-<p class="fine">10X is attributed revenue (ROAS), not profit, and a target ambition, not a guaranteed or independently established average. Results vary by brand, product economics, campaign conditions and sales operations. Past performance does not guarantee future results.</p>
+<div id="sl-q" aria-live="polite"></div>
+<div class="sl-actions">
+<button type="button" class="sl-ghost" id="sl-back">Back</button>
+<button type="button" class="button" id="sl-next" disabled>Next</button>
 </div>
-<div class="videos4" id="proof">
-<figure><video controls playsinline preload="none" poster="/proof/webinar-cohort-7.jpg" aria-label="Cohort 7 testimonials" src="/proof/webinar-cohort-7.mp4"></video><figcaption class="small">Hear from Cohort 7.</figcaption></figure>
-<figure><video controls playsinline preload="none" poster="/proof/ads_like_a_pro.jpg" aria-label="Client testimonial" src="/proof/ads_like_a_pro.mp4"></video><figcaption class="small">A client after ads training.</figcaption></figure>
-<figure><video controls playsinline preload="none" poster="/proof/ads_made_sense.jpg" aria-label="Client testimonial" src="/proof/ads_made_sense.mp4"></video><figcaption class="small">A client on building ads step by step.</figcaption></figure>
-<figure><video controls playsinline preload="none" poster="/proof/not_what_i_expected.jpg" aria-label="Growth Strategy Day participant" src="/proof/not_what_i_expected.mp4"></video><figcaption class="small">A Growth Strategy Day participant.</figcaption></figure>
 </div>
+<div id="sl-results" hidden></div>
 </section>
 <section class="blk">
-<p class="eyebrow">Who it is for</p>
-<h2>Is this assessment for you?</h2>
-<ul class="fit">
-<li>Your shop makes at least KES 2 million a month</li>
-<li>You spend about KES 300,000 to 500,000 or more a month on Meta ads</li>
-<li>You sell through Instagram, WhatsApp or other social channels</li>
-<li>Your products have proven demand and you have reliable stock</li>
-<li>You can fulfil more orders over the next 90 days</li>
-<li>You want to turn more enquiries into completed purchases</li>
+<p class="eyebrow">What the AI agent did on its own</p>
+<h2>Half of all orders needed no human at all.</h2>
+<!-- The ad spend and revenue lines of the pack's proof block are held back until confirmed (ticket #065). -->
+<p class="lead">In three weeks, 768 customers wrote to one Nairobi shop and its AI agent took 157 orders. 79 of them went from first message to order with nobody from the shop involved.</p>
+<div class="stats sl-stats">
+<div class="s"><div class="big">768</div><div class="l">customers wrote in</div></div>
+<div class="s"><div class="big">157</div><div class="l">orders taken in chat</div></div>
+<div class="s"><div class="big">79</div><div class="l">of them with nobody from the shop involved</div></div>
+<div class="s"><div class="big">10,348</div><div class="l">messages read</div></div>
+</div>
+<p class="small">One Nairobi shop, 28 October to 17 November 2026. Figures from a read of every conversation in the period. An order means the agent took the items and the delivery details and stated a total; payment was not checked against the till. Results depend on product, margin, stock and fulfilment.</p>
+</section>
+<section class="blk">
+<p class="eyebrow">The problem</p>
+<h2>Your DMs are your sales floor. Nobody is working the night shift.</h2>
+<p>A customer asks the price at 11:40pm. She gets an answer at 9am. By then she has bought from someone else, or forgotten why she asked.</p>
+<p>That is not something you can hire your way out of. At 768 conversations in three weeks, one person reading messages is not a sales process. It is a queue.</p>
+<h3 class="sl-h3">What that cost, in one real account</h3>
+<ul class="sl-cost-list">
+<li><b>50</b> people got no useful reply at all</li>
+<li><b>88</b> people asked the price and were never followed up</li>
+<li><b>348</b> people were written off as browsing, with no attempt to find out</li>
+<li><b>Zero</b> orders could be confirmed as paid, because nobody ever checked the chat against the till</li>
 </ul>
-<p class="small">We are opening a limited number of assessments first. If you only want someone to run your ads, this may not be what you need.</p>
+<p>There are six places money leaks between an ad and a delivered order. We named them, because you cannot fix what you cannot say out loud.</p>
 </section>
 <section class="blk">
-<p class="eyebrow">After you apply</p>
-<h2>What happens next</h2>
-<ol class="steps4">
-<li><h3>Tell us about your business.</h3><p>Revenue, ad spend, sales process and goals.</p></li>
-<li><h3>We assess your opportunity.</h3><p>We look for revenue bottlenecks and whether we are a fit.</p></li>
-<li><h3>We arrange a strategy conversation.</h3><p>If there is a strong fit, we talk through your goals and challenges.</p></li>
-<li><h3>Explore CommerceOS.</h3><p>Where it makes sense, we show how it would connect your acquisition, creative, sales and revenue.</p></li>
-</ol>
-<p class="small">This is an assessment, not an automatic acceptance into a partnership.</p>
+<p class="eyebrow">The Six Leaks</p>
+<h2>Where the money goes.</h2>
+<div class="cards">
+<div class="c"><span class="n">01</span><h3>The Wrong Crowd</h3><p>Your ads are working. They are bringing browsers.</p></div>
+<div class="c"><span class="n">02</span><h3>The Unanswered</h3><p>They messaged. Nobody replied, or nobody replied in time.</p></div>
+<div class="c"><span class="n">03</span><h3>The Forgotten</h3><p>They asked the price and went quiet, and no one went back.</p></div>
+<div class="c"><span class="n">04</span><h3>The Blind Spot</h3><p>You cannot trace a shilling of ad spend to a paid order.</p></div>
+<div class="c"><span class="n">05</span><h3>The Bottleneck</h3><p>Orders arrive faster than stock, payment or delivery can clear them.</p></div>
+<div class="c"><span class="n">06</span><h3>The One-Timer</h3><p>They bought once. You never got them back.</p></div>
+</div>
+<p class="lead sl-after-cards">Most shops have two badly and are blind to a third.</p>
+</section>
+<section class="blk">
+<p class="eyebrow">Who this is for</p>
+<h2>This is written for a particular kind of shop.</h2>
+<p>You sell real products to real people through Instagram and WhatsApp. You already have customers. You are spending on ads, or about to. And your problem is not that nobody wants what you sell. It is that too much of the interest you pay for never turns into an order.</p>
+<p>If you are pre-launch, or you want someone to simply run ads without touching anything else, we are the wrong people and we will say so on the first message.</p>
+<button type="button" class="button" data-to-scorecard="who">Score your six leaks <span aria-hidden="true">&rarr;</span></button>
 </section>
 <section class="next" id="next">
-<h2>Let&rsquo;s build the system behind your next stage of growth.</h2>
-<p>Apply below. If your business is a suitable fit, we&rsquo;ll be in touch to arrange the next conversation.</p>
-<button type="button" class="button" data-cta="bottom" data-scroll="apply">Get my revenue growth assessment <span aria-hidden="true">&rarr;</span></button>
-</section>
-<section class="blk apply" id="apply">
-<p class="eyebrow">Application form</p>
-<h2>Let&rsquo;s get to know your business.</h2>
-<form id="appform" autocomplete="off">
-<div class="grid2">
-<fieldset><label class="q" for="f2">1. Business name</label><input type="text" id="f2" name="f2" required></fieldset>
-<fieldset><label class="q" for="f3">2. Website</label><input type="text" id="f3" name="f3" required></fieldset>
-<fieldset><label class="q" for="f3b">3. Instagram handle</label><input type="text" id="f3b" name="f3b" required></fieldset>
-<fieldset><label class="q" for="f4">4. What industry is your business in?</label><input type="text" id="f4" name="f4" required></fieldset>
-</div>
-<fieldset><legend>5. What is your current average monthly revenue?</legend><div class="opts"><label class="opt"><input type="radio" name="f5" value="KES 2M&ndash;3M" required>KES 2M&ndash;3M</label><label class="opt"><input type="radio" name="f5" value="KES 3M&ndash;5M">KES 3M&ndash;5M</label><label class="opt"><input type="radio" name="f5" value="KES 5M&ndash;10M">KES 5M&ndash;10M</label><label class="opt"><input type="radio" name="f5" value="KES 10M+">KES 10M+</label></div></fieldset>
-<fieldset><legend>6. What is your monthly advertising budget?</legend><div class="opts"><label class="opt"><input type="radio" name="f6" value="Below KES 100,000" required>Below KES 100,000</label><label class="opt"><input type="radio" name="f6" value="KES 100,000&ndash;300,000">KES 100,000&ndash;300,000</label><label class="opt"><input type="radio" name="f6" value="KES 300,000&ndash;500,000">KES 300,000&ndash;500,000</label><label class="opt"><input type="radio" name="f6" value="KES 500,000&ndash;1M">KES 500,000&ndash;1M</label><label class="opt"><input type="radio" name="f6" value="Above KES 1M">Above KES 1M</label></div></fieldset>
-<fieldset><legend>7. What is your average gross profit margin?</legend><div class="opts"><label class="opt"><input type="radio" name="f7" value="Below 30%" required>Below 30%</label><label class="opt"><input type="radio" name="f7" value="30&ndash;40%">30&ndash;40%</label><label class="opt"><input type="radio" name="f7" value="41&ndash;50%">41&ndash;50%</label><label class="opt"><input type="radio" name="f7" value="Above 50%">Above 50%</label><label class="opt"><input type="radio" name="f7" value="Not sure">Not sure</label></div></fieldset>
-<fieldset><label class="q" for="f8">8. What is your current average order value?</label><input type="text" id="f8" name="f8" required></fieldset>
-<fieldset><legend>9. Which channels do you primarily use to sell your products?</legend><div class="opts"><label class="opt"><input type="radio" name="f9" value="Instagram DMs" required>Instagram DMs</label><label class="opt"><input type="radio" name="f9" value="WhatsApp">WhatsApp</label><label class="opt"><input type="radio" name="f9" value="Website">Website</label><label class="opt"><input type="radio" name="f9" value="Other">Other</label></div></fieldset>
-<fieldset><label class="q" for="f10">10. What is your biggest challenge when it comes to growing your business right now?</label><textarea id="f10" name="f10" required></textarea></fieldset>
-<fieldset><label class="q" for="f11">11. What is your target monthly revenue over the next 90 days?</label><input type="text" id="f11" name="f11" required></fieldset>
-<fieldset><label class="q" for="f12">12. Why is reaching this target important to you and your business?</label><textarea id="f12" name="f12" required></textarea></fieldset>
-<fieldset><legend>13. Are you currently able to fulfil a significant increase in orders?</legend><div class="opts"><label class="opt"><input type="radio" name="f13" value="Yes" required>Yes</label><label class="opt"><input type="radio" name="f13" value="No">No</label><label class="opt"><input type="radio" name="f13" value="Yes, with additional operational support">Yes, with additional operational support</label></div></fieldset>
-<fieldset><label class="q" for="f14">14. Anything else we should know about your business?</label><textarea id="f14" name="f14" required></textarea></fieldset>
-<button class="button" type="submit">Submit my application <span aria-hidden="true">&rarr;</span></button>
-<p id="app-msg" role="status" style="margin:14px 0 0;color:#a1002f;font-size:14.5px"></p>
-<p class="small" style="margin-top:8px">Your answers go to Vanessa&rsquo;s team and are used only to assess your application.</p>
-</form>
+<h2>You already have the customers. They are in your inbox right now.</h2>
+<p>The question is how many of them you will still have on Friday.</p>
+<button type="button" class="button" data-to-scorecard="close">Score your six leaks in 3 minutes <span aria-hidden="true">&rarr;</span></button>
 </section>
 </main>
 <footer><span>Videogram Kenya</span><a href="https://www.vanessathestrategist.com/privacy">Privacy policy</a></footer>
 <script src="/webinar-config.js"></script>
-<script>
-/* CommerceOS buttons and application form (13 Nov 2026). The answers are saved onto this person's own lead through
-   the same receiver the sign-up used (see webinar.js, WEBINAR_APPLY). If that save fails, or if the lead reference
-   was lost, the answers fall back to a WhatsApp message the person sends themselves. */
-document.querySelectorAll('[data-cta]').forEach(function (link) {
-  link.addEventListener('click', function () {
-    if (window.analyticsEnabled) gtag('event', 'commerceos_cta_click', { offer: 'commerceos', button_position: link.dataset.cta });
-    /* No # in the address: the buttons scroll to the form with script, not with an anchor link. */
-    var target = document.getElementById(link.dataset.scroll);
-    if (!target) return;
-    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-    var first = target.querySelector('input, textarea');
-    if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, calm ? 0 : 500);
-  });
-});
-(function () {
-  var form = document.getElementById('appform');
-  if (!form) return;
-  var labels = {};
-  form.querySelectorAll('fieldset').forEach(function (fs) {
-    var l = fs.querySelector('legend, label.q');
-    var inp = fs.querySelector('input, textarea');
-    if (l && inp) labels[inp.name] = l.textContent.trim();
-  });
-  var msg = document.getElementById('app-msg');
-  var btn = form.querySelector('button[type=submit]');
-  function value(name) {
-    var el = form.querySelector('[name="' + name + '"]:checked') || form.querySelector('[name="' + name + '"]');
-    return (el && el.value ? el.value : '').trim();
-  }
-  function whatsappUrl() {
-    var lines = ['Hi Vanessa, here is my CommerceOS Revenue Growth Assessment application.', ''];
-    Object.keys(labels).forEach(function (name) { lines.push(labels[name]); lines.push(value(name)); lines.push(''); });
-    return 'https://wa.me/254111502712?text=' + encodeURIComponent(lines.join('\n'));
-  }
-  function track(name, extra) { try { if (window.analyticsEnabled) gtag('event', name, Object.assign({ offer: 'commerceos' }, extra || {})); } catch (e) {} }
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var apply = window.WEBINAR_APPLY;
-    /* The lead reference was lost (storage refused): the old route, a WhatsApp message to Vanessa. */
-    if (!apply || !apply.canSend) { location.assign(whatsappUrl()); return; }
-    var answers = {};
-    Object.keys(labels).forEach(function (name) { answers[name] = value(name); });
-    btn.disabled = true; msg.textContent = '';
-    apply.send(answers).then(function (res) {
-      if (res.status === 200 && res.body && res.body.ok) {
-        track('commerceos_application_submit', { saved: 'kommo' });
-        try { sessionStorage.setItem('commerceos_applied', '1'); } catch (e) {}
-        location.assign('/webinar/applied');
-      } else {
-        throw new Error('not saved');
-      }
-    }).catch(function () {
-      btn.disabled = false;
-      track('commerceos_application_failed');
-      msg.innerHTML = 'Something went wrong on our side and your application was not saved. Please try again, or <a href="' + whatsappUrl() + '">send it to Vanessa on WhatsApp</a>.';
-    });
-  });
-})();
-</script>
 <script src="/webinar.js"></script>
+<script src="/scorecard.js"></script>
 </body>
 </html>
