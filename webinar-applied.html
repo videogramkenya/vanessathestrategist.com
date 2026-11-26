@@ -50,10 +50,18 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 </section>
 <section class="blk">
 <p class="lead" style="margin:0 0 18px">A question while you wait?</p>
-<a class="button" href="https://wa.me/254111502712?text=Hi%20Vanessa%2C%20I%20just%20sent%20my%20CommerceOS%20Revenue%20Growth%20Assessment%20application." target="_blank" rel="noopener">Message Vanessa on WhatsApp <span aria-hidden="true">&rarr;</span></a>
+<a class="button" id="applied-wa" href="/webinar" target="_blank" rel="noopener">Message Vanessa on WhatsApp <span aria-hidden="true">&rarr;</span></a>
 </section>
 </main>
 <footer><span>Vanessa The Strategist &middot; Videogram Kenya</span><a href="https://www.vanessathestrategist.com/privacy">Privacy policy</a></footer>
+<script src="/webinar-config.js"></script>
+<script>
+/* The WhatsApp number comes from webinar-config.js, the one place it is set (ticket #065). */
+(function () {
+  var a = document.getElementById('applied-wa'), n = (window.WEBINAR_CONFIG || {}).whatsappNumber;
+  if (a && n) a.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hi Vanessa, I just sent my CommerceOS Revenue Growth Assessment application.');
+})();
+</script>
 <script>
 /* Counts one application per real submit: the watch page sets this flag only after the answers were saved. */
 (function () {

@@ -333,8 +333,37 @@
     return '<a class="button sl-wa" id="' + id + '" href="' + esc(link) + '" target="_blank" rel="noopener">Send my scorecard on WhatsApp</a>';
   }
 
+  /* Keep a finished result (ticket #065, send-back 5): a reload after going to WhatsApp shows it again. The twelve
+     answers are kept as twelve digits (option numbers, question order) in session storage AND in the address
+     (?sl=...), the same two places the ad ID lives, so a browser that refuses storage keeps it too. Nothing is sent. */
+  var KEEP = "sixleaks_answers";
+  function packAnswers(a) { return Q.map(function (q) { return String(a[q.id]); }).join(""); }
+  function unpackAnswers(code) {
+    if (!/^\d{12}$/.test(code || "")) return null;
+    var a = {};
+    for (var i = 0; i < Q.length; i++) { var k = +code.charAt(i); if (k >= Q[i].o.length) return null; a[Q[i].id] = k; }
+    return a;
+  }
+  function addressWith(code) {
+    var params = new URLSearchParams(location.search);
+    if (code) params.set("sl", code); else params.delete("sl");
+    var q = params.toString();
+    return location.pathname + (q ? "?" + q : "") + location.hash;
+  }
+  function keepResult(code) {
+    try { if (code) sessionStorage.setItem(KEEP, code); else sessionStorage.removeItem(KEEP); } catch (e) {}
+    try { history.replaceState(history.state, "", addressWith(code)); } catch (e) {}
+  }
+  function keptAnswers() {
+    var code = null;
+    try { code = new URLSearchParams(location.search).get("sl"); } catch (e) {}
+    if (!unpackAnswers(code)) { try { code = sessionStorage.getItem(KEEP); } catch (e) { code = null; } }
+    return unpackAnswers(code);
+  }
+
   function showResults() {
     var r = compute(ans);
+    keepResult(packAnswers(ans));
     var sess = root.WEBINAR_SESSION || {};
     var text = message(ans, r, sess.ad, sess.lead_id);
     var link = whatsappLink(C.whatsappNumber || "", text);
@@ -373,9 +402,19 @@
       document.getElementById(id).addEventListener("click", function () { track("scorecard_whatsapp_click", { worst_1: LEAKS[r.worst[0]].n, button: id }); });
     });
     document.getElementById("sl-again").addEventListener("click", function () {
-      ans = {}; idx = 0; res.hidden = true; res.innerHTML = ""; intro.hidden = false; keepInView();
+      ans = {}; idx = 0; res.hidden = true; res.innerHTML = ""; intro.hidden = false; keepResult(""); keepInView();
     });
   }
+
+  /* A kept result comes back on load, without moving the page (the person may be at the video). */
+  (function () {
+    var kept = keptAnswers();
+    if (!kept) return;
+    ans = kept; intro.hidden = true; quiz.hidden = true;
+    var scroll = box.scrollIntoView; box.scrollIntoView = function () {};
+    try { showResults(); } finally { box.scrollIntoView = scroll; }
+    var hd = res.querySelector("h2"); if (hd) { try { hd.blur(); } catch (e) {} }
+  })();
 
   document.getElementById("sl-start").addEventListener("click", function () {
     intro.hidden = true; quiz.hidden = false; render(); keepInView(true);

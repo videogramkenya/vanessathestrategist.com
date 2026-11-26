@@ -91,14 +91,35 @@
      own lead when this browser holds their sign-up; otherwise the page falls back to WhatsApp, as before.
      No sign-up is required to open it: the bot sends this address to people who qualify. */
   if (page === "apply") {
+    /* Where the lead reference comes from (ticket #065, send-back 5):
+       1. the address, after #: /webinar/apply#l=<lead id>&s=<signature>. This is the link the bot sends in WhatsApp
+          (#066); it works in any browser, because nothing depends on this tab having signed up;
+       2. this tab's own sign-up (session storage), as before;
+       3. neither: the page asks for first name, last name and email and makes the reference itself through the
+          existing sign-up call (same receiver, same checks, same lead if the email already has one), then saves the
+          application onto it. No receiver change is needed. WhatsApp stays only as the fallback when a save fails. */
     var asess = fromHash() || fetchStore(KEY);
-    /* CommerceOS application (13 Nov 2026): sent with the same signed lead reference as the progress notes,
-       so the answers land as a note on this person's own lead. canSend is false when the lead reference
-       was lost (a browser that refuses storage and an address without the reference). */
+    if (asess && asess.lead_id && asess.sig) store(KEY, asess);
+    var aloaded = Date.now();
     window.WEBINAR_APPLY = {
       canSend: !!(asess && asess.lead_id && asess.sig),
+      signup: function (first, last, email) {
+        return send({ type: "signup", first_name: first, last_name: last, email: email, hpx: "", elapsed_ms: Date.now() - aloaded }).then(function (res) {
+          if (!(res.status === 200 && res.body && res.body.ok && res.body.lead_id && res.body.sig)) throw new Error("not signed up");
+          asess = { lead_id: String(res.body.lead_id), sig: res.body.sig };
+          store(KEY, asess); drop(SENT);
+          window.WEBINAR_APPLY.canSend = true;
+          track("commerceos_apply_details_saved");
+          return true;
+        });
+      },
       send: function (answers) { return send({ type: "application", lead_id: asess.lead_id, sig: asess.sig, answers: answers }, 15000); }
     };
+    var who = document.getElementById("apply-who");
+    if (who && !window.WEBINAR_APPLY.canSend) {
+      who.hidden = false;
+      Array.prototype.forEach.call(who.querySelectorAll("input"), function (i) { i.required = true; });
+    }
   }
 
   /* ---------- watch page ---------- */

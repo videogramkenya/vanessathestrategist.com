@@ -13,11 +13,12 @@
     bunny: { libraryId: "REPLACE_AT_GO_LIVE", videoId: "REPLACE_AT_GO_LIVE" },
     html5Url: "/webinar-media/why-more-leads-arent-turning-into-more-sales.mp4", /* the recording, hosted on her own site (Alex, 4 Nov 2026) */
     posterUrl: "/webinar-media/why-more-leads-poster.jpg",
-    /* The ONE place the WhatsApp number is set: the scorecard result and the application's fallback
-       both read it. NOT CONFIRMED: 254111502712 came from Vanessa's scorecard draft and is not in our
-       records. The go-live check (videogram project, website/webinar-065/check_go_live.py) refuses
-       while whatsappConfirmed is false. Set it to true only with Vanessa's written confirmation. */
+    /* The ONE place the WhatsApp number is set for the webinar pages: the scorecard result, the application's
+       fallback and the thank-you page all read it. Confirmed 26 Nov 2026: it is in Vanessa's own scorecard draft
+       and is her WhatsApp on her live homepage (decision 2026-11-26_webinar_becomes_six_leaks_funnel.md).
+       The go-live check (videogram project, website/webinar-065/check_go_live.py) also refuses any webinar page
+       that writes a wa.me number of its own. */
     whatsappNumber: "254111502712",
-    whatsappConfirmed: false
+    whatsappConfirmed: true
   };
 })();

@@ -109,6 +109,16 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <p class="eyebrow">Application form</p>
 <h2>Let&rsquo;s get to know your business.</h2>
 <form id="appform" autocomplete="off">
+<!-- Shown only when this browser has no lead reference (no sign-up here and no signed link): these three make the
+     reference through the normal sign-up call, so the application can still be saved (ticket #065). -->
+<div id="apply-who" class="apply-who" hidden>
+<p class="lead" style="margin:0 0 12px">First, who is applying?</p>
+<div class="grid2">
+<div class="field"><label class="q" for="w_first">First name</label><input type="text" id="w_first" name="w_first" autocomplete="given-name" maxlength="80"></div>
+<div class="field"><label class="q" for="w_last">Last name</label><input type="text" id="w_last" name="w_last" autocomplete="family-name" maxlength="80"></div>
+</div>
+<div class="field"><label class="q" for="w_email">Email</label><input type="email" id="w_email" name="w_email" autocomplete="email" maxlength="200"></div>
+</div>
 <div class="grid2">
 <fieldset><label class="q" for="f2">1. Business name</label><input type="text" id="f2" name="f2" required></fieldset>
 <fieldset><label class="q" for="f3">2. Website</label><input type="text" id="f3" name="f3" required></fieldset>
@@ -173,12 +183,15 @@ document.querySelectorAll('[data-cta]').forEach(function (link) {
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var apply = window.WEBINAR_APPLY;
-    /* The lead reference was lost (storage refused): the old route, a WhatsApp message to Vanessa. */
-    if (!apply || !apply.canSend) { location.assign(whatsappUrl()); return; }
+    if (!apply) { location.assign(whatsappUrl()); return; }
+    if (!form.checkValidity()) { form.reportValidity(); return; }
     var answers = {};
     Object.keys(labels).forEach(function (name) { answers[name] = value(name); });
     btn.disabled = true; msg.textContent = '';
-    apply.send(answers).then(function (res) {
+    /* No lead reference in this browser: make one with the details asked above, then save onto it. */
+    var ready = apply.canSend ? Promise.resolve(true)
+      : apply.signup(value('w_first'), value('w_last'), value('w_email'));
+    ready.then(function () { return apply.send(answers); }).then(function (res) {
       if (res.status === 200 && res.body && res.body.ok) {
         track('commerceos_application_submit', { saved: 'kommo' });
         try { sessionStorage.setItem('commerceos_applied', '1'); } catch (e) {}
