@@ -42,7 +42,11 @@
      when the browser refuses storage. The scorecard puts it into the WhatsApp message; "no ad" when absent.
      Only letters, digits, dot, dash and underscore are kept (at most 64), so nothing odd reaches the message. */
   var AD = "webinar_ad";
-  function cleanAd(v) { return String(v || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 64); }
+  function cleanAd(v) {
+    var raw = String(v || "");
+    if (/[{}]/.test(raw)) return ""; /* a placeholder such as {{ad.id}} that the ad never filled in: no ad */
+    return raw.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 64);
+  }
   function adFromAddress() {
     try { return cleanAd(new URLSearchParams(location.search).get("ad")); } catch (e) { return ""; }
   }
@@ -73,6 +77,7 @@
           var ref = { lead_id: res.body.lead_id || null, sig: res.body.sig || null };
           var saved = store(KEY, ref);
           drop(SENT); /* a new sign-up starts a fresh record of progress sent, so it reaches this lead */
+          drop("sixleaks_answers"); /* and without anyone's kept scorecard result (the watch address carries no ?sl=) */
           track("webinar_signup");
           location.assign("/webinar/watch" + adQuery() + (saved ? "" : "#" + toHash(ref)));
         } else {
@@ -104,16 +109,25 @@
     window.WEBINAR_APPLY = {
       canSend: !!(asess && asess.lead_id && asess.sig),
       signup: function (first, last, email) {
-        return send({ type: "signup", first_name: first, last_name: last, email: email, hpx: "", elapsed_ms: Date.now() - aloaded }).then(function (res) {
+        /* 30 s: a new lead takes up to about 15 s (measured 14.8 s on DEMO, 26 Nov 2026) */
+        return send({ type: "signup", first_name: first, last_name: last, email: email, hpx: "", elapsed_ms: Date.now() - aloaded }, 30000).then(function (res) {
           if (!(res.status === 200 && res.body && res.body.ok && res.body.lead_id && res.body.sig)) throw new Error("not signed up");
           asess = { lead_id: String(res.body.lead_id), sig: res.body.sig };
           store(KEY, asess); drop(SENT);
           window.WEBINAR_APPLY.canSend = true;
+          /* Ticket #065: that email already had a lead, and this person came with no signed link, so the application
+             is saved as a note only; the card fields of a lead this page did not make are left alone. */
+          window.WEBINAR_APPLY.noteOnly = res.body.existing === true;
           track("commerceos_apply_details_saved");
           return true;
         });
       },
-      send: function (answers) { return send({ type: "application", lead_id: asess.lead_id, sig: asess.sig, answers: answers }, 15000); }
+      noteOnly: false,
+      send: function (answers) {
+        var body = { type: "application", lead_id: asess.lead_id, sig: asess.sig, answers: answers };
+        if (window.WEBINAR_APPLY.noteOnly) body.note_only = true;
+        return send(body, 15000);
+      }
     };
     var who = document.getElementById("apply-who");
     if (who && !window.WEBINAR_APPLY.canSend) {

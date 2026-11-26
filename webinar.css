@@ -151,3 +151,5 @@ html{overflow-x:hidden}
 .apply .opt input[type=radio]:focus-visible{outline:3px solid #226d83;outline-offset:2px}
 @media(max-width:650px){.sl-jump{display:none}.sl-wa{width:100%;padding:14px 10px;white-space:nowrap;gap:8px}.sl-cta{padding:22px 14px}.sl{padding:20px 16px 24px;margin-left:-4px;margin-right:-4px}.sl-h1{font-size:28px}#sl-q h3{font-size:21px}.sl-big{font-size:26px}.sl-cta h3{font-size:22px}.sl-actions .button,.sl-actions .sl-ghost{flex:1}}
 @media(prefers-reduced-motion:reduce){.sl-pfill,.sl-opt{transition:none}}
+/* 4: at 320 px the send label keeps its padding */
+@media(max-width:360px){.sl-cta{padding:20px 10px}.sl-wa{font-size:14px;padding:14px 12px;gap:6px}}

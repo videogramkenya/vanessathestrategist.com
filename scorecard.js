@@ -40,12 +40,12 @@
   ];
 
   var LEAKS = [
-    { n: "The Wrong Crowd", d: "Your ads are working. They're bringing browsers.", fix: "Rebuild the targeting and the creative around people who buy, not people who scroll." },
+    { n: "The Wrong Crowd", d: "Your ads are working. They're bringing browsers.", fix: "Aim your ads, and the pictures and words in them, at people who buy, not people who scroll." },
     { n: "The Unanswered", d: "They messaged. Nobody replied, or nobody replied in time.", fix: "An agent that answers every message in seconds, including at 11pm on a Sunday." },
     { n: "The Forgotten", d: "They asked the price, went quiet, and nobody went back.", fix: "An automatic follow-up that runs whether or not anyone remembers." },
     { n: "The Blind Spot", d: "You can't trace a shilling of ad spend to a paid order.", fix: "One dashboard from ad click to confirmed payment, reconciled against the till." },
     { n: "The Bottleneck", d: "Orders arrive faster than stock, payment or delivery can clear them.", fix: "Stock, payments and delivery wired into the same system that takes the order." },
-    { n: "The One-Timer", d: "They bought once. You never got them back.", fix: "A replenishment and cross-sell sequence built on what they already bought." }
+    { n: "The One-Timer", d: "They bought once. You never got them back.", fix: "Messages that bring past customers back, based on what each of them bought before." }
   ];
 
   /* Thousands with commas, written out by hand so every browser gives the same text. */
@@ -138,12 +138,12 @@
     rate: {
       ads: ["Fewer than 1 in 20 people who message you buy, so most of the people your ads bring are browsing.",
             "About 1 in 10 people who message you buy, so many of the people your ads bring are browsing.",
-            "About 1 in 5 people who message you buy, close to the shop we studied.",
+            "About 1 in 5 people who message you buy, about the same as the Nairobi shop whose messages we read.",
             "More than 1 in 4 people who message you buy. That is a healthy rate.",
             "You don't know how many of the people who message you buy, so you cannot yet tell browsers from buyers."],
       none: ["Fewer than 1 in 20 people who message you buy, so most of the people who reach you are browsing.",
              "About 1 in 10 people who message you buy, so many of the people who reach you are browsing.",
-             "About 1 in 5 people who message you buy, close to the shop we studied.",
+             "About 1 in 5 people who message you buy, about the same as the Nairobi shop whose messages we read.",
              "More than 1 in 4 people who message you buy. That is a healthy rate.",
              "You don't know how many of the people who message you buy, so you cannot yet tell browsers from buyers."]
     },
@@ -153,7 +153,7 @@
             "New messages wait until the next day or later for a real reply.",
             "How fast a new message gets a real reply depends on who is free."],
     night: ["After 8pm and on Sundays, nobody answers.",
-            "After 8pm and on Sundays, you answer yourself when you see them.",
+            "After 8pm and on Sundays, you answer messages yourself when you see them.",
             "After 8pm and on Sundays, a team member on shift answers.",
             "After 8pm and on Sundays, something automated answers."],
     follow: ["When someone goes quiet after the price, nobody follows up.",
@@ -165,18 +165,18 @@
                   "You can say exactly which ad produced your recent orders."],
             /* no ads: the "which ad" answer still counts in the score (Vanessa's maths); it is worded as where
                orders come from, never as ads */
-            none: ["You said you cannot tell where each order came from, and that answer counts here.",
-                   "You said you can tell where an order came from only roughly, and that answer counts here.",
-                   "You said you can tell exactly where each order came from."] },
+            none: ["This area also counts your answer about tracing orders to their source, and that answer raised its score.",
+                   "This area also counts your answer about tracing orders to their source, and that answer raised its score.",
+                   "This area also counts your answer about tracing orders to their source, and that answer kept its score low."] },
     paid: ["Orders are not checked against the till.",
            "Orders are checked against the till by hand, sometimes.",
            "Every order is checked against the till."],
     cap: { ads: ["You have turned ads off more than once because you could not keep up.",
                  "You have turned ads off once or twice because you could not keep up.",
                  "You have never had to turn ads off to keep up."],
-           none: ["More than once, you have not been able to keep up with orders.",
-                  "Once or twice, you have not been able to keep up with orders.",
-                  "So far, you have always kept up with orders."] },
+           none: ["More than once, you have had to hold back new customers because you could not keep up.",
+                  "Once or twice, you have had to hold back new customers because you could not keep up.",
+                  "You have never had to hold back new customers to keep up."] },
     repeat: ["You don't know how many orders come from people who bought before, so this is worth checking.",
              "Under 1 in 10 orders come from people who bought before.",
              "Between 1 and 3 in 10 orders come from people who bought before.",
@@ -186,7 +186,7 @@
     /* a no-ads shop that already checks every order is not offered till checking again */
     fixNoAdsPaid: "Note where each order came from (a post, a share, a returning customer) next to the order you already check.",
     /* the weakest of six where every answer behind it was already the best one: nothing to fix */
-    nothing: "From your answers, nothing needs fixing here. It is simply the lowest of six good scores."
+    nothing: "From your answers, nothing needs fixing here."
   };
 
   function hasAds(a) { return a.ads !== 0; }
@@ -222,7 +222,9 @@
     var v = { layout: layout, cards: [] };
     var big = r.total >= FLOOR;
     if (layout === "leaking") {
-      v.h2 = big ? "You’re leaking an estimated " + est + "." : "Some areas are leaking badly.";
+      var nBad = 0; r.order.forEach(function (k) { if (band(r.scores[k]) === "bad") nBad++; });
+      var COUNT = ["", "One area is", "Two areas are", "Three areas are", "Four areas are", "Five areas are", "Six areas are"];
+      v.h2 = big ? "You’re leaking an estimated " + est + "." : COUNT[nBad] + " leaking badly.";
       v.lead = (big ? (hasAds(a) ? "That is revenue the business is already paying to attract and is not collecting. "
                                  : "That is revenue from people who already reach you that is not being collected. ") : "") +
                "Your two weakest areas, from your answers, are marked below.";
@@ -232,14 +234,16 @@
                (big ? " Closing every gap could be worth about " + est + " in all, from your answers." : "");
     } else {
       v.h2 = "Nothing here is badly broken.";
-      v.lead = "From your answers, all six are holding. Your weakest area is below: still the first place to look, but it is not urgent. You do not have a leak problem, you have an optimisation problem, and those are worth less than people claim.";
+      v.lead = allBest(a, r.order[0])
+        ? "From your answers, all six are holding. Even the area that scored highest, below, has nothing to fix."
+        : "From your answers, all six are holding. The area that scored highest is below: it is the first place to look, but it is not urgent.";
     }
     var w = r.order[0];
     v.hero = { name: LEAKS[w].n, line: cardLine(a, w), fixLabel: allBest(a, w) ? "" : (layout === "healthy" ? "To tighten it:" : "The fix:"), fix: fixLine(a, w) };
     var enqKnown = a.enq !== 5, rateKnown = a.rate !== 4;
     var known = [], guessed = [];
     (enqKnown ? known : guessed).push("about " + fmt(r.enq) + " enquiries a month" + (enqKnown ? "" : " (from your revenue)"));
-    (rateKnown ? known : guessed).push(Math.round(r.rate * 100) + "% of " + (enqKnown ? "them" : "enquiries") + " buying");
+    (rateKnown ? known : guessed).push(Math.round(r.rate * 100) + "% of " + (enqKnown && rateKnown ? "them" : "enquiries") + " buying");
     known.push("average order KES " + fmt(r.aov));
     v.recap = "Worked from your answers: " + known.join(", ") + "." +
               (guessed.length ? " Assumed, as you did not know: " + guessed.join(" and ") + "." : "");
@@ -375,7 +379,7 @@
     h += '<p class="sl-scale">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. The score is not the money: the shilling figure under each area is the estimate. Where areas share a score, the lower leak number is listed first.</p>';
     h += '<ul class="sl-leaks">';
     v.cards.forEach(function (c, i) {
-      var calmTags = v.layout === "healthy";
+      var calmTags = c.band === "ok";
       var tag = c.tags.map(function (t, j) { return '<span class="' + (j === 0 && i < 2 && !calmTags ? 'sl-tag' : 'sl-tie') + '">' + esc(t) + '</span>'; }).join(' ');
       h += '<li class="sl-lk' + (i < 2 && !calmTags ? ' sl-worst' : '') + '"><p class="sl-ln">' + c.label + (tag ? ' ' + tag : '') + '</p>';
       h += '<div class="sl-top"><span class="sl-nm">' + esc(c.name) + '</span><span class="sl-sc sl-' + c.band + '">' + c.bandWord + ' &middot; ' + c.score + ' of 100</span></div>';
