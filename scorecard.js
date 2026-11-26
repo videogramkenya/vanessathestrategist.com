@@ -143,7 +143,7 @@
       body = document.getElementById("sl-q"), res = document.getElementById("sl-results"),
       back = document.getElementById("sl-back"), next = document.getElementById("sl-next"),
       plabel = document.getElementById("sl-plabel"), pfill = document.getElementById("sl-pfill"),
-      pbar = document.getElementById("sl-pbar");
+      pbar = document.getElementById("sl-pbar"), nhint = document.getElementById("sl-nhint");
   var calm = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -155,6 +155,16 @@
   }
   function sev(s) { return s >= 65 ? "bad" : (s >= 38 ? "watch" : "ok"); }
   function sevWord(s) { return s >= 65 ? "Leaking" : (s >= 38 ? "Watch" : "Holding"); }
+  function two(n) { return n < 10 ? "0" + n : String(n); }
+  /* What the page says about a leak for THIS person. The Wrong Crowd's usual lines talk about ads; a shop that
+     runs no ads gets lines that fit (design challenge finding 8). Wording only: no score or figure changes. */
+  function leakText(k) {
+    if (k === 0 && ans.ads === 0) return {
+      d: "You are not running ads right now, so this is about who reaches you through your other channels.",
+      fix: "When you do advertise, build the targeting and the creative around people who buy, not people who scroll."
+    };
+    return LEAKS[k];
+  }
 
   function render() {
     var q = Q[idx];
@@ -166,22 +176,40 @@
     });
     h += '</div>';
     body.innerHTML = h;
-    var pct = Math.round(idx / Q.length * 100);
     plabel.textContent = "Question " + (idx + 1) + " of " + Q.length;
-    pfill.style.width = pct + "%";
     pbar.setAttribute("aria-valuenow", String(idx + 1));
+    progress();
     back.style.visibility = idx === 0 ? "hidden" : "visible";
-    next.disabled = ans[q.id] === undefined;
+    setNext(ans[q.id] !== undefined);
     next.textContent = idx === Q.length - 1 ? "See my leaks" : "Next";
     Array.prototype.forEach.call(body.querySelectorAll(".sl-opt"), function (b) {
       b.addEventListener("click", function () {
         var k = +b.getAttribute("data-i");
         ans[q.id] = k;
         Array.prototype.forEach.call(body.querySelectorAll(".sl-opt"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        next.disabled = false;
-        if (idx < Q.length - 1) setTimeout(function () { if (Q[idx] === q) { idx++; render(); keepInView(); } }, 180);
+        setNext(true);
+        progress();
+        if (idx < Q.length - 1) setTimeout(function () {
+          if (Q[idx] !== q) return;
+          /* a tap leaves focus (and on phones a hover look) on the spot; drop it so the next question looks untouched */
+          try { b.blur(); } catch (e) {}
+          idx++; render(); keepInView();
+        }, 180);
       });
     });
+  }
+  /* The bar shows answers given, so it reaches 100% when the twelfth is answered (finding 16). */
+  function progress() {
+    var done = 0; Q.forEach(function (q) { if (ans[q.id] !== undefined) done++; });
+    pfill.style.width = Math.round(done / Q.length * 100) + "%";
+  }
+  function setNext(ok) {
+    next.disabled = !ok;
+    nhint.textContent = ok ? "" : "Pick an answer to go on.";
+  }
+
+  function sendButton(link, id) {
+    return '<a class="button sl-wa" id="' + id + '" href="' + esc(link) + '" target="_blank" rel="noopener">Send my scorecard on WhatsApp</a>';
   }
 
   function showResults() {
@@ -189,34 +217,37 @@
     var sess = root.WEBINAR_SESSION || {};
     var text = message(ans, r, sess.ad, sess.lead_id);
     var link = whatsappLink(C.whatsappNumber || "", text);
-    var w0 = LEAKS[r.worst[0]];
+    var w0 = leakText(r.worst[0]);
     var h = '<p class="eyebrow">Your scorecard</p>';
     if (r.healthy) {
       h += '<h2>Nothing here is badly broken.</h2>';
-      h += '<p class="lead">On your own answers, all six are holding. The estimate below is what tightening the weakest one could still be worth, but you do not have a leak problem, you have an optimisation problem, and those are worth less than people claim.</p>';
-      h += '<div class="sl-hero"><p class="sl-k">Weakest of the six</p><p class="sl-big">' + esc(w0.n) + '</p><p>' + esc(w0.d) + ' Still the first place to look, but it is not urgent.</p></div>';
+      h += '<p class="lead">On your own answers, all six are holding. Your weakest area is below: still the first place to look, but it is not urgent. You do not have a leak problem, you have an optimisation problem, and those are worth less than people claim.</p>';
+      h += '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(LEAKS[r.worst[0]].n) + '</p><p>' + esc(w0.fix) + '</p></div>';
     } else {
       h += '<h2>You&rsquo;re leaking an estimated KES ' + fmt(r.total * 0.6) + ' to ' + fmt(r.total) + ' a month.</h2>';
-      h += '<p class="lead">That is revenue the business is already paying to attract and is not collecting. The two biggest leaks are below.</p>';
-      h += '<div class="sl-hero"><p class="sl-k">Worst leak</p><p class="sl-big">' + esc(w0.n) + '</p><p>' + esc(w0.d) + ' ' + esc(w0.fix) + '</p></div>';
+      h += '<p class="lead">That is revenue the business is already paying to attract and is not collecting. Your two weakest areas, from your answers, are marked below.</p>';
+      h += '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(LEAKS[r.worst[0]].n) + '</p><p>' + esc(w0.fix) + '</p></div>';
     }
+    h += '<div class="sl-send-top">' + sendButton(link, "sl-send-top") + '<p class="small">Your result, in one message, to us on WhatsApp. You can read it before you send it.</p></div>';
     h += '<p class="sl-recap">Worked from your answers: about <b>' + fmt(r.enq) + '</b> enquiries a month, <b>' + Math.round(r.rate * 100) + '%</b> of them buying, average order <b>KES ' + fmt(r.aov) + '</b>.</p>';
-    h += '<ol class="sl-leaks">';
+    h += '<p class="sl-scale">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. The score is not the money: the shilling figure under each area is the estimate.</p>';
+    h += '<ul class="sl-leaks">';
     r.order.forEach(function (k, i) {
       var s = r.scores[k], sv = sev(s);
-      h += '<li class="sl-lk' + (i < 2 ? ' sl-worst' : '') + '"><div class="sl-top"><span class="sl-nm">' + (k + 1) + '. ' + esc(LEAKS[k].n) + (i < 2 ? ' <span class="sl-tag">' + (i === 0 ? 'Worst' : 'Second worst') + '</span>' : '') + '</span><span class="sl-sc sl-' + sv + '">' + sevWord(s) + ' &middot; ' + s + '</span></div>';
+      h += '<li class="sl-lk' + (i < 2 ? ' sl-worst' : '') + '"><p class="sl-ln">Leak ' + two(k + 1) + (i < 2 ? ' <span class="sl-tag">' + (i === 0 ? 'Weakest' : 'Second weakest') + '</span>' : '') + '</p>';
+      h += '<div class="sl-top"><span class="sl-nm">' + esc(LEAKS[k].n) + '</span><span class="sl-sc sl-' + sv + '">' + sevWord(s) + ' &middot; ' + s + ' of 100</span></div>';
       h += '<div class="sl-track" aria-hidden="true"><div class="sl-fill sl-bg-' + sv + '" style="width:' + s + '%"></div></div>';
-      h += '<p>' + esc(LEAKS[k].d) + '</p>';
+      h += '<p>' + esc(leakText(k).d) + '</p>';
       if (r.cost[k] > 0) h += '<p class="sl-cost">About KES ' + fmt(r.cost[k]) + ' a month</p>';
       else if (r.cost[k] === -1) h += '<p class="sl-cost">No figure: this is the leak that hides the other five</p>';
       h += '</li>';
     });
-    h += '</ol>';
+    h += '</ul>';
     h += '<div class="sl-cta"><h3>Then what?</h3>';
     h += '<p>Send your result through on WhatsApp and we will tell you which leak to fix first, and whether it is worth fixing at all.</p>';
-    h += '<p>There are two ways this goes. Either we hand you the system and you run it, which is what most shops want, and it starts at a published monthly price you can see before you speak to anybody. Or we run the whole thing for you, which only makes sense above a certain size, and we will tell you straight whether you are there.</p>';
+    h += '<p>There are two ways this goes. Either we hand you the system and you run it, which is what most shops want. Or we run the whole thing for you, which only makes sense above a certain size, and we will tell you straight whether you are there.</p>';
     h += '<p>Either way the answer depends on your numbers, which is why we ask for them before we say anything.</p>';
-    h += '<a class="button sl-wa" id="sl-send" href="' + esc(link) + '" target="_blank" rel="noopener">Send my scorecard on WhatsApp</a>';
+    h += sendButton(link, "sl-send");
     h += '<details class="sl-preview"><summary>See the message first</summary><pre id="sl-msg">' + esc(text) + '</pre></details></div>';
     h += '<p class="sl-fine"><b>How this was worked out.</b> Your scores come from your own answers. The shilling estimates combine your revenue, average order value and message volume with benchmarks from one Kenyan shop whose entire inbox we read: 768 customers over three weeks, 157 orders, 20% of customers placing an order, 11.5% going quiet after the price, 6.5% never getting a useful reply at all. Where you said you did not know a number, we assumed the middle. These are estimates for a conversation, not an audit, and your real figures will differ.</p>';
     h += '<button class="sl-ghost" type="button" id="sl-again">Start again</button>';
@@ -225,7 +256,9 @@
     keepInView(true);
     var hd = res.querySelector("h2"); if (hd) { hd.setAttribute("tabindex", "-1"); try { hd.focus({ preventScroll: true }); } catch (e) {} }
     track("scorecard_complete", { worst_1: LEAKS[r.worst[0]].n, worst_2: LEAKS[r.worst[1]].n });
-    document.getElementById("sl-send").addEventListener("click", function () { track("scorecard_whatsapp_click", { worst_1: LEAKS[r.worst[0]].n }); });
+    ["sl-send-top", "sl-send"].forEach(function (id) {
+      document.getElementById(id).addEventListener("click", function () { track("scorecard_whatsapp_click", { worst_1: LEAKS[r.worst[0]].n, button: id }); });
+    });
     document.getElementById("sl-again").addEventListener("click", function () {
       ans = {}; idx = 0; res.hidden = true; res.innerHTML = ""; intro.hidden = false; keepInView();
     });

@@ -72,13 +72,16 @@ html{overflow-x:hidden}
 @media(max-width:650px){.cards{grid-template-columns:1fr}.fit,.apply .grid2{grid-template-columns:1fr}.steps4{grid-template-columns:1fr}.tenx{grid-template-columns:1fr}.tenx .big{font-size:48px}.videos4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}.videos4 figure{flex:0 0 68%;scroll-snap-align:start}.blk{padding:32px 0}}
 /* Six Leaks scorecard under the video (ticket #065, 26 Nov 2026). Light only, like the rest of the site: every
    colour is set, so a phone in dark mode shows the same page. */
-.sl-h1{font-size:46px;max-width:900px}
-.watch .sl-read{font-weight:700;margin:0 0 20px}
-.sl{max-width:760px;padding:28px 0 48px;scroll-margin-top:12px}
+.watch-top{padding:24px 0 20px}.watch-top .eyebrow{margin:0 0 8px}.sl-in{font-weight:700}
+.sl-h1{font-size:38px;max-width:900px;margin:0 0 18px}
+/* keep the whole player on the first laptop screen: no wider than the height left under the title allows */
+.watch-top .player{max-width:min(960px,calc((100vh - 250px) * 16 / 9))}
+.sl{max-width:820px;margin:8px 0 48px;padding:28px 28px 32px;background:var(--wash);border:1px solid var(--rule);border-top:4px solid var(--acc);border-radius:8px;scroll-margin-top:12px}
+.sl-bench{border-left:3px solid #D80066;background:#fff;padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 18px;max-width:none}
 .sl h2{margin-top:0}
 .sl .lead{margin:0 0 24px}
-.sl-prog{position:sticky;top:0;z-index:2;background:#fff;padding:12px 0 10px;border-bottom:1px solid var(--rule)}
-.sl-plabel{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--soft);margin:0 0 8px}
+.sl-prog{position:sticky;top:0;z-index:2;background:var(--wash);padding:12px 0 10px;border-bottom:1px solid var(--rule)}
+.sl-plabel{display:flex;justify-content:space-between;gap:12px;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--soft);margin:0 0 8px;max-width:none}.sl-plabel span:first-child{color:var(--acc);font-weight:700}
 .sl-bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
 .sl-pfill{height:100%;width:0;background:var(--acc);transition:width .25s ease}
 #sl-q{padding:22px 0 4px}
@@ -87,27 +90,31 @@ html{overflow-x:hidden}
 .sl-hint{font-size:15px;color:var(--soft);margin:0 0 14px}
 .sl-opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .sl-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;background:#fff;border:1px solid #bdb8c6;border-radius:8px;padding:12px 16px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
-.sl-opt:hover{border-color:var(--acc)}
+@media(hover:hover){.sl-opt:hover{border-color:var(--acc)}}
 .sl-opt:focus-visible,.sl-ghost:focus-visible,.sl-preview summary:focus-visible{outline:3px solid #226d83;outline-offset:2px}
 .sl-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid #8f889c;flex:0 0 auto;position:relative}
 .sl-opt[aria-pressed="true"]{border-color:var(--acc);background:#EAF0F8;font-weight:700}
 .sl-opt[aria-pressed="true"] .sl-dot{border-color:var(--acc)}
 .sl-opt[aria-pressed="true"] .sl-dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--acc)}
 .sl-actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.sl-nhint{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--soft);text-align:right;max-width:none}
 .sl-actions .button[disabled]{opacity:.4;cursor:not-allowed}
 .sl-ghost{font:inherit;font-weight:700;font-size:15px;min-height:48px;padding:12px 22px;border-radius:999px;border:1.5px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
-.sl-ghost:hover{background:#EAF0F8}
+@media(hover:hover){.sl-ghost:hover{background:#EAF0F8}}
 #sl-results h2:focus{outline:none}
 .sl-hero{background:var(--wash);border:1px solid var(--rule);border-left:4px solid #D80066;border-radius:6px;padding:20px 22px;margin:0 0 18px}
 .sl-hero p{margin:0}.sl-k{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--soft)}
 .sl-big{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:32px;font-weight:800;line-height:1.1;margin:6px 0 8px!important;color:#a1004d}
-.sl-recap{font-size:15px;color:var(--ink2);background:var(--wash);border-radius:6px;padding:12px 16px}
+.sl-recap{font-size:15px;color:var(--ink2);background:#fff;border:1px solid var(--rule);border-radius:6px;padding:12px 16px}
 .sl-leaks{list-style:none;padding:0;margin:18px 0;display:flex;flex-direction:column;gap:8px}
+.sl-send-top{margin:0 0 18px}.sl-send-top .button{margin:0 0 6px}.sl-send-top .small{margin:0}
+.sl-scale{font-size:14px;color:var(--soft);margin:14px 0 0}
+.sl-ln{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc);margin:0 0 4px!important}
 .sl-lk{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;background:#fff}
 .sl-lk.sl-worst{border:1.5px solid #D80066}
 .sl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .sl-nm{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:18px;font-weight:800}
-.sl-tag{display:inline-block;font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px;font-weight:700;color:#fff;background:#a1004d;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.sl-tag{display:inline-block;font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px;font-weight:700;color:#fff;background:#a1004d;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
 .sl-sc{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;white-space:nowrap}
 .sl-ok{color:#1f6b4a}.sl-watch{color:#8a5a00}.sl-bad{color:#b3261e}
 .sl-track{height:7px;background:var(--rule);border-radius:4px;margin:10px 0;overflow:hidden}
@@ -118,8 +125,9 @@ html{overflow-x:hidden}
 .sl-cta{background:var(--ink);color:#fff;border-radius:8px;padding:26px 24px;margin:26px 0 0}
 .sl-cta h3{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:26px;margin:0 0 10px}
 .sl-cta p{color:#E6E2EC;margin:0 0 12px}
-.sl-cta .sl-wa{background:#1B8A47;margin-top:8px}.sl-cta .sl-wa:hover{background:#157239}
-.sl-preview{margin-top:16px}.sl-preview summary{cursor:pointer;color:#C9C4D2;font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+.sl-cta .sl-wa{background:#146C36;margin-top:8px}.sl-cta .sl-wa:hover{background:#0F592C}
+.sl-wa{background:#146C36}.sl-wa:hover{background:#0F592C}
+.sl-preview{margin-top:16px}.sl-preview summary{cursor:pointer;color:#fff;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;display:inline-flex;align-items:center}
 .sl-preview pre{white-space:pre-wrap;word-break:break-word;background:#1d1b24;color:#E6E2EC;border-radius:6px;padding:12px 14px;font-size:13px;margin:8px 0 0;max-width:100%}
 .sl-fine{font-size:13px;color:var(--soft);margin-top:22px;padding-top:16px;border-top:1px solid var(--rule)}
 .sl-h3{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:22px;margin:26px 0 10px}
@@ -128,5 +136,11 @@ html{overflow-x:hidden}
 .sl-cost-list b{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:20px;margin-right:4px}
 .sl-stats{margin-bottom:14px}
 .sl-after-cards{margin-top:22px}
-@media(max-width:650px){.sl-h1{font-size:32px}#sl-q h3{font-size:21px}.sl-big{font-size:26px}.sl-cta{padding:22px 18px}.sl-cta h3{font-size:22px}.sl-actions .button,.sl-actions .sl-ghost{flex:1}}
+/* application page: the choice circles drawn like the scorecard dots, not the browser default (finding 13) */
+.apply .opt{min-height:46px}
+.apply .opt input[type=radio]{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin:0;border:1.5px solid #8f889c;border-radius:50%;background:#fff;display:inline-grid;place-content:center;flex:0 0 auto;cursor:pointer}
+.apply .opt input[type=radio]:checked{border-color:var(--acc)}
+.apply .opt input[type=radio]:checked::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.apply .opt input[type=radio]:focus-visible{outline:3px solid #226d83;outline-offset:2px}
+@media(max-width:650px){.sl{padding:20px 16px 24px;margin-left:-4px;margin-right:-4px}.sl-h1{font-size:28px}#sl-q h3{font-size:21px}.sl-big{font-size:26px}.sl-cta{padding:22px 18px}.sl-cta h3{font-size:22px}.sl-actions .button,.sl-actions .sl-ghost{flex:1}}
 @media(prefers-reduced-motion:reduce){.sl-pfill,.sl-opt{transition:none}}
