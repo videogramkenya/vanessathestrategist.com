@@ -156,14 +156,42 @@
   function sev(s) { return s >= 65 ? "bad" : (s >= 38 ? "watch" : "ok"); }
   function sevWord(s) { return s >= 65 ? "Leaking" : (s >= 38 ? "Watch" : "Holding"); }
   function two(n) { return n < 10 ? "0" + n : String(n); }
-  /* What the page says about a leak for THIS person. The Wrong Crowd's usual lines talk about ads; a shop that
-     runs no ads gets lines that fit (design challenge finding 8). Wording only: no score or figure changes. */
-  function leakText(k) {
-    if (k === 0 && ans.ads === 0) return {
-      d: "You are not running ads right now, so this is about who reaches you through your other channels.",
-      fix: "When you do advertise, build the targeting and the creative around people who buy, not people who scroll."
-    };
-    return LEAKS[k];
+  /* What the page says about a leak for THIS person, by its state (design challenges 1 and 2). Wording only: no
+     score, ranking or figure changes, and the WhatsApp message is not affected.
+     - Leaking (65 and over): Vanessa's own problem line.
+     - Watch (38 to 64): the same problem, said as partly happening.
+     - Holding (under 38): what the answers say is working.
+     A shop that runs no ads ("Nothing right now") never reads about its ads or ad spend. */
+  var WATCH = [
+    "Some of the people who message you are browsing rather than buying.",
+    "Some messages wait too long for a real reply.",
+    "Some people who go quiet after the price are not followed up.",
+    "You can only partly trace ad spend and payments to orders.",
+    "Orders have sometimes come in faster than stock, payment or delivery could clear them.",
+    "Fewer customers come back than could."
+  ];
+  var HOLDING = [
+    "From your answers, the people who message you buy at a healthy rate.",
+    "From your answers, messages get a real reply quickly, out of hours too.",
+    "From your answers, people who go quiet after the price are followed up.",
+    "From your answers, you can tell which ad an order came from and check it was paid.",
+    "From your answers, stock, payment and delivery have kept up with orders.",
+    "From your answers, a good share of orders come from people who bought before."
+  ];
+  var NO_ADS = {
+    0: { bad: "You are not running ads right now, so this is about who reaches you through your other channels.",
+         watch: "You are not running ads right now. Some of the people who reach you through your other channels are browsing rather than buying.",
+         fix: "When you do advertise, build the targeting and the creative around people who buy, not people who scroll." },
+    3: { bad: "You are not running ads right now, so this is about whether you can tell where each order came from and whether it was paid.",
+         watch: "You are not running ads right now. You can only partly tell where orders came from and whether they were paid.",
+         ok: "From your answers, you can tell where orders came from and check they were paid.",
+         fix: "One record from first message to confirmed payment, checked against the till." }
+  };
+  function leakText(k, score) {
+    var st = sev(score), noAds = ans.ads === 0 && NO_ADS[k];
+    var d = st === "bad" ? LEAKS[k].d : (st === "watch" ? WATCH[k] : HOLDING[k]);
+    if (noAds) d = noAds[st] || d;
+    return { d: d, fix: noAds ? noAds.fix : LEAKS[k].fix };
   }
 
   function render() {
@@ -217,29 +245,34 @@
     var sess = root.WEBINAR_SESSION || {};
     var text = message(ans, r, sess.ad, sess.lead_id);
     var link = whatsappLink(C.whatsappNumber || "", text);
-    var w0 = leakText(r.worst[0]);
+    var w0 = leakText(r.worst[0], r.scores[r.worst[0]]);
+    var hero = '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(LEAKS[r.worst[0]].n) + '</p><p>' + esc(w0.d) + '</p><p class="sl-fixl"><b>' + (r.healthy ? 'To tighten it:' : 'The fix:') + '</b> ' + esc(w0.fix) + '</p></div>';
     var h = '<p class="eyebrow">Your scorecard</p>';
     if (r.healthy) {
       h += '<h2>Nothing here is badly broken.</h2>';
       h += '<p class="lead">On your own answers, all six are holding. Your weakest area is below: still the first place to look, but it is not urgent. You do not have a leak problem, you have an optimisation problem, and those are worth less than people claim.</p>';
-      h += '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(LEAKS[r.worst[0]].n) + '</p><p>' + esc(w0.fix) + '</p></div>';
+      h += hero;
     } else {
       h += '<h2>You&rsquo;re leaking an estimated KES ' + fmt(r.total * 0.6) + ' to ' + fmt(r.total) + ' a month.</h2>';
       h += '<p class="lead">That is revenue the business is already paying to attract and is not collecting. Your two weakest areas, from your answers, are marked below.</p>';
-      h += '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(LEAKS[r.worst[0]].n) + '</p><p>' + esc(w0.fix) + '</p></div>';
+      h += hero;
     }
     h += '<div class="sl-send-top">' + sendButton(link, "sl-send-top") + '<p class="small">Your result, in one message, to us on WhatsApp. You can read it before you send it.</p></div>';
     h += '<p class="sl-recap">Worked from your answers: about <b>' + fmt(r.enq) + '</b> enquiries a month, <b>' + Math.round(r.rate * 100) + '%</b> of them buying, average order <b>KES ' + fmt(r.aov) + '</b>.</p>';
-    h += '<p class="sl-scale">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. The score is not the money: the shilling figure under each area is the estimate.</p>';
+    h += '<p class="sl-scale">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. The score is not the money: the shilling figure under each area is the estimate. Where areas share a score, the lower leak number is listed first.</p>';
     h += '<ul class="sl-leaks">';
+    var s0 = r.scores[r.order[0]], s1 = r.scores[r.order[1]];
     r.order.forEach(function (k, i) {
-      var s = r.scores[k], sv = sev(s);
-      h += '<li class="sl-lk' + (i < 2 ? ' sl-worst' : '') + '"><p class="sl-ln">Leak ' + two(k + 1) + (i < 2 ? ' <span class="sl-tag">' + (i === 0 ? 'Weakest' : 'Second weakest') + '</span>' : '') + '</p>';
+      var s = r.scores[k], sv = sev(s), tag = "";
+      if (i === 0) tag = '<span class="sl-tag">Weakest</span>' + (s1 === s0 ? ' <span class="sl-tie">same score as second weakest</span>' : '');
+      else if (i === 1) tag = '<span class="sl-tag">Second weakest</span>' + (s1 === s0 ? ' <span class="sl-tie">same score as weakest</span>' : '');
+      else if (s === s1) tag = '<span class="sl-tie">same score as second weakest</span>';
+      h += '<li class="sl-lk' + (i < 2 ? ' sl-worst' : '') + '"><p class="sl-ln">Leak ' + two(k + 1) + (tag ? ' ' + tag : '') + '</p>';
       h += '<div class="sl-top"><span class="sl-nm">' + esc(LEAKS[k].n) + '</span><span class="sl-sc sl-' + sv + '">' + sevWord(s) + ' &middot; ' + s + ' of 100</span></div>';
       h += '<div class="sl-track" aria-hidden="true"><div class="sl-fill sl-bg-' + sv + '" style="width:' + s + '%"></div></div>';
-      h += '<p>' + esc(leakText(k).d) + '</p>';
+      if (i > 0) h += '<p>' + esc(leakText(k, s).d) + '</p>'; /* the weakest one's line is in the box above */
       if (r.cost[k] > 0) h += '<p class="sl-cost">About KES ' + fmt(r.cost[k]) + ' a month</p>';
-      else if (r.cost[k] === -1) h += '<p class="sl-cost">No figure: this is the leak that hides the other five</p>';
+      else if (r.cost[k] === -1) h += '<p class="sl-cost">' + (sv === 'ok' ? 'No figure: this area costs nothing directly, it is how you see the other five' : 'No figure: this is the leak that hides the other five') + '</p>';
       h += '</li>';
     });
     h += '</ul>';

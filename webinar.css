@@ -72,7 +72,11 @@ html{overflow-x:hidden}
 @media(max-width:650px){.cards{grid-template-columns:1fr}.fit,.apply .grid2{grid-template-columns:1fr}.steps4{grid-template-columns:1fr}.tenx{grid-template-columns:1fr}.tenx .big{font-size:48px}.videos4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}.videos4 figure{flex:0 0 68%;scroll-snap-align:start}.blk{padding:32px 0}}
 /* Six Leaks scorecard under the video (ticket #065, 26 Nov 2026). Light only, like the rest of the site: every
    colour is set, so a phone in dark mode shows the same page. */
-.watch-top{padding:24px 0 20px}.watch-top .eyebrow{margin:0 0 8px}.sl-in{font-weight:700}
+.watch-top{padding:24px 0 20px}
+.sl-inrow{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:0 0 6px;max-width:960px}
+.sl-in{font-size:17px;font-weight:700;color:var(--acc);margin:0}
+.sl-jump{font:inherit;font-size:14px;font-weight:700;color:var(--acc);background:#EAF0F8;border:1px solid #c9d6ea;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+@media(hover:hover){.sl-jump:hover{background:#dde7f5}}.sl-jump:focus-visible{outline:3px solid #226d83;outline-offset:2px}
 .sl-h1{font-size:38px;max-width:900px;margin:0 0 18px}
 /* keep the whole player on the first laptop screen: no wider than the height left under the title allows */
 .watch-top .player{max-width:min(960px,calc((100vh - 250px) * 16 / 9))}
@@ -105,7 +109,7 @@ html{overflow-x:hidden}
 .sl-hero{background:var(--wash);border:1px solid var(--rule);border-left:4px solid #D80066;border-radius:6px;padding:20px 22px;margin:0 0 18px}
 .sl-hero p{margin:0}.sl-k{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--soft)}
 .sl-big{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:32px;font-weight:800;line-height:1.1;margin:6px 0 8px!important;color:#a1004d}
-.sl-recap{font-size:15px;color:var(--ink2);background:#fff;border:1px solid var(--rule);border-radius:6px;padding:12px 16px}
+.sl-recap{max-width:none;font-size:15px;color:var(--ink2);background:#fff;border:1px solid var(--rule);border-radius:6px;padding:12px 16px}
 .sl-leaks{list-style:none;padding:0;margin:18px 0;display:flex;flex-direction:column;gap:8px}
 .sl-send-top{margin:0 0 18px}.sl-send-top .button{margin:0 0 6px}.sl-send-top .small{margin:0}
 .sl-scale{font-size:14px;color:var(--soft);margin:14px 0 0}
@@ -114,6 +118,8 @@ html{overflow-x:hidden}
 .sl-lk.sl-worst{border:1.5px solid #D80066}
 .sl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .sl-nm{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:18px;font-weight:800}
+.sl-tie{font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px;font-weight:700;color:var(--ink2);border:1px solid var(--rule);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.sl-hero .sl-fixl{margin-top:8px}
 .sl-tag{display:inline-block;font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px;font-weight:700;color:#fff;background:#a1004d;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
 .sl-sc{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;white-space:nowrap}
 .sl-ok{color:#1f6b4a}.sl-watch{color:#8a5a00}.sl-bad{color:#b3261e}
@@ -125,7 +131,7 @@ html{overflow-x:hidden}
 .sl-cta{background:var(--ink);color:#fff;border-radius:8px;padding:26px 24px;margin:26px 0 0}
 .sl-cta h3{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-size:26px;margin:0 0 10px}
 .sl-cta p{color:#E6E2EC;margin:0 0 12px}
-.sl-cta .sl-wa{background:#146C36;margin-top:8px}.sl-cta .sl-wa:hover{background:#0F592C}
+.sl-cta .sl-wa{background:#146C36;margin-top:8px;box-shadow:0 0 0 2px #8fdcaa}.sl-cta .sl-wa:hover{background:#0F592C}
 .sl-wa{background:#146C36}.sl-wa:hover{background:#0F592C}
 .sl-preview{margin-top:16px}.sl-preview summary{cursor:pointer;color:#fff;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;display:inline-flex;align-items:center}
 .sl-preview pre{white-space:pre-wrap;word-break:break-word;background:#1d1b24;color:#E6E2EC;border-radius:6px;padding:12px 14px;font-size:13px;margin:8px 0 0;max-width:100%}
@@ -142,5 +148,5 @@ html{overflow-x:hidden}
 .apply .opt input[type=radio]:checked{border-color:var(--acc)}
 .apply .opt input[type=radio]:checked::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
 .apply .opt input[type=radio]:focus-visible{outline:3px solid #226d83;outline-offset:2px}
-@media(max-width:650px){.sl{padding:20px 16px 24px;margin-left:-4px;margin-right:-4px}.sl-h1{font-size:28px}#sl-q h3{font-size:21px}.sl-big{font-size:26px}.sl-cta{padding:22px 18px}.sl-cta h3{font-size:22px}.sl-actions .button,.sl-actions .sl-ghost{flex:1}}
+@media(max-width:650px){.sl-jump{display:none}.sl-wa{width:100%;padding:14px 10px;white-space:nowrap;gap:8px}.sl-cta{padding:22px 14px}.sl{padding:20px 16px 24px;margin-left:-4px;margin-right:-4px}.sl-h1{font-size:28px}#sl-q h3{font-size:21px}.sl-big{font-size:26px}.sl-cta h3{font-size:22px}.sl-actions .button,.sl-actions .sl-ghost{flex:1}}
 @media(prefers-reduced-motion:reduce){.sl-pfill,.sl-opt{transition:none}}
