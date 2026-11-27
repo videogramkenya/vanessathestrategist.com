@@ -115,19 +115,13 @@
           asess = { lead_id: String(res.body.lead_id), sig: res.body.sig };
           store(KEY, asess); drop(SENT);
           window.WEBINAR_APPLY.canSend = true;
-          /* Ticket #065: that email already had a lead, and this person came with no signed link, so the application
-             is saved as a note only; the card fields of a lead this page did not make are left alone. */
-          window.WEBINAR_APPLY.noteOnly = res.body.existing === true;
           track("commerceos_apply_details_saved");
           return true;
         });
       },
-      noteOnly: false,
-      send: function (answers) {
-        var body = { type: "application", lead_id: asess.lead_id, sig: asess.sig, answers: answers };
-        if (window.WEBINAR_APPLY.noteOnly) body.note_only = true;
-        return send(body, 15000);
-      }
+      /* Saved onto whatever lead the sign-up returned, as since #046. An email that already has a lead gets that lead,
+         so its card fields are written again: a known gap, moved to its own ticket. */
+      send: function (answers) { return send({ type: "application", lead_id: asess.lead_id, sig: asess.sig, answers: answers }, 15000); }
     };
     var who = document.getElementById("apply-who");
     if (who && !window.WEBINAR_APPLY.canSend) {
