@@ -1,4 +1,6 @@
-/* Recorded webinar: sign-up form and watch progress. Draft 3 Nov 2026 (ticket #046). */
+/* Recorded webinar. Draft 3 Nov 2026 (ticket #046). Ticket #072, 28 Nov 2026: no sign-up form and no record of who
+   watches or for how long (Alex's decision, Vanessa's Launch Pack v3). The video page is /webinar itself; the video starts
+   muted with captions on. The page with the form is kept as git tag webinar-with-signup-form-2026-11-28. */
 (function () {
   var C = window.WEBINAR_CONFIG || {};
   var KEY = "webinar_session", SENT = "webinar_sent";
@@ -7,11 +9,7 @@
   function store(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function fetchStore(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }
   function drop(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
-  /* When the browser refuses to save the sign-up, the lead number and signature travel in the
-     address after # instead (never sent to a server). "ok=1" means signed up, nothing to report. */
-  function toHash(ref) {
-    return ref.lead_id && ref.sig ? "l=" + encodeURIComponent(ref.lead_id) + "&s=" + encodeURIComponent(ref.sig) : "ok=1";
-  }
+  /* A signed link carries the lead number and signature in the address after # (never sent to a server). */
   function fromHash() {
     var o = {};
     try {
@@ -54,43 +52,6 @@
   if (adId) store(AD, adId); else adId = cleanAd(fetchStore(AD));
   function adQuery() { return adId ? "?ad=" + encodeURIComponent(adId) : ""; }
 
-  /* ---------- sign-up page ---------- */
-  if (page === "signup") {
-    var form = document.getElementById("signup-form");
-    var msg = document.getElementById("form-msg");
-    var btn = document.getElementById("signup-btn");
-    var loaded = Date.now();
-    track("webinar_signup_view");
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      msg.textContent = "";
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      btn.disabled = true;
-      var d = new FormData(form);
-      send({
-        type: "signup",
-        first_name: d.get("first_name"), last_name: d.get("last_name"), email: d.get("email"),
-        hpx: d.get("hpx"),   /* the spam trap, renamed 13 Nov 2026: autofill filled the old company_website */
-        elapsed_ms: Date.now() - loaded
-      }).then(function (res) {
-        if (res.status === 200 && res.body && res.body.ok) {
-          var ref = { lead_id: res.body.lead_id || null, sig: res.body.sig || null };
-          var saved = store(KEY, ref);
-          drop(SENT); /* a new sign-up starts a fresh record of progress sent, so it reaches this lead */
-          drop("sixleaks_answers"); /* and without anyone's kept scorecard result (the watch address carries no ?sl=) */
-          track("webinar_signup");
-          location.assign("/webinar/watch" + adQuery() + (saved ? "" : "#" + toHash(ref)));
-        } else {
-          btn.disabled = false;
-          msg.textContent = "Something went wrong on our side. Please try again in a moment.";
-        }
-      }).catch(function () {
-        btn.disabled = false;
-        msg.textContent = "We could not reach the sign-up. Check your connection and try again.";
-      });
-    });
-  }
-
   /* ---------- application page (/webinar/apply, ticket #065) ----------
      The CommerceOS application moved here from under the video, unchanged. It still saves to the person's
      own lead when this browser holds their sign-up; otherwise the page falls back to WhatsApp, as before.
@@ -130,89 +91,52 @@
     }
   }
 
-  /* ---------- watch page ---------- */
+  /* ---------- video page (/webinar and the old /webinar/watch) ----------
+     No gate and no reporting: nothing about the visit is sent anywhere (ticket #072). The video starts muted, with
+     captions on (the browser allows a muted video to start by itself); "Tap for sound" turns the sound on. If the
+     browser still refuses to start it (for example a phone in low-power mode), the normal play button is there. */
   if (page === "watch") {
-    var sess = fromHash() || fetchStore(KEY);
-    if (!sess) { location.replace("/webinar" + adQuery()); return; }
     var box = document.getElementById("player");
-    var next = document.getElementById("next");
-    var sent = fetchStore(SENT) || {};
-    var watched = 0, last = null, duration = 0, tries = {}, inflight = {};
+    var sound = document.getElementById("sl-sound");
 
-    function report(ev) {
-      if (!sess.lead_id || !sess.sig) { sent[ev] = true; return; }
-      if (sent[ev] || inflight[ev]) return;
-      tries[ev] = (tries[ev] || 0) + 1;
-      if (tries[ev] > 3) return;
-      inflight[ev] = true;
-      send({ type: "progress", lead_id: sess.lead_id, sig: sess.sig, event: ev }, 10000).then(function (res) {
-        inflight[ev] = false;
-        if (res.status === 200) { sent[ev] = true; store(SENT, sent); }
-      }).catch(function () { inflight[ev] = false; });
-      track("webinar_" + ev);
-    }
-    function showNext() { if (next) next.classList.add("ready"); }
-    function onPlay() { report("started"); }
-    var position = 0, lastSentWatched = 0, watchSends = 0;
-    function onTime(t, dur) {
-      if (dur > 0) duration = dur;
-      position = t;
-      if (last !== null) { var d = t - last; if (d > 0 && d <= 2) watched += d; }
-      last = t;
-      if (!duration) return;
-      if (watched >= 0.45 * duration) report("halfway");
-      if (watched >= 0.9 * duration) { report("finished"); showNext(); }
-    }
-    function onEnded() {
-      if (duration && watched >= 0.8 * duration) report("finished");
-      showNext();
-      reportWatch("ended");
-    }
-    /* Watch time (13 Nov 2026): the seconds really watched in this visit and where they stopped, sent when the
-       person leaves the page, the tab goes to the background, or the video ends. Only sent when there is at
-       least 2 s of new watching, at most 12 times a visit. Each send becomes a note on their lead. */
-    function reportWatch(why) {
-      if (!sess.lead_id || !sess.sig) return;
-      if (watched - lastSentWatched < 2 || watchSends >= 12) return;
-      watchSends++; lastSentWatched = watched;
-      var secs = Math.round(watched);
-      send({ type: "progress", lead_id: sess.lead_id, sig: sess.sig, event: "watched", seconds: secs, position: Math.round(position), duration: Math.round(duration) }, 10000).catch(function () {});
-      track("webinar_watch_time", { seconds: secs, reason: why });
-    }
-    if (document.addEventListener) document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") reportWatch("hidden"); });
-    if (window.addEventListener) window.addEventListener("pagehide", function () { reportWatch("pagehide"); });
-
-    /* For the Six Leaks scorecard under the video (ticket #065): the ad ID and the lead number go into
-       its WhatsApp message. The signature never does. */
-    window.WEBINAR_SESSION = { ad: adId || "", lead_id: sess.lead_id || "" };
+    /* For the Six Leaks scorecard under the video (ticket #065): the ad ID goes into its WhatsApp message. There is
+       no sign-up any more, so the message always says "Webinar lead: none" (the bot reads the same 17 lines). */
+    window.WEBINAR_SESSION = { ad: adId || "", lead_id: "" };
 
     if (C.html5Url) {
       var v = document.createElement("video");
-      v.controls = true; v.setAttribute("playsinline", ""); v.preload = "metadata"; if (C.posterUrl) v.poster = C.posterUrl; v.src = C.html5Url;
-      box.appendChild(v);
-      v.addEventListener("play", onPlay);
-      v.addEventListener("timeupdate", function () { onTime(v.currentTime, v.duration); });
-      v.addEventListener("seeking", function () { last = null; });
-      v.addEventListener("ended", onEnded);
+      v.controls = true; v.muted = true; v.autoplay = true;
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", "");
+      v.preload = "auto"; if (C.posterUrl) v.poster = C.posterUrl; v.src = C.html5Url;
+      if (C.captionsUrl) {
+        var tr = document.createElement("track");
+        tr.kind = "captions"; tr.label = "English"; tr.srclang = "en"; tr.src = C.captionsUrl; tr.default = true;
+        v.appendChild(tr);
+      }
+      box.insertBefore(v, sound);
+      var showCaptions = function () {
+        if (v.textTracks && v.textTracks[0] && v.textTracks[0].mode !== "showing" && !v.dataset.captionsSet) {
+          v.textTracks[0].mode = "showing"; v.dataset.captionsSet = "1";
+        }
+      };
+      v.addEventListener("loadedmetadata", showCaptions);
+      var hideSound = function () { if (sound) sound.hidden = true; };
+      v.addEventListener("volumechange", function () { if (!v.muted) hideSound(); });
+      v.addEventListener("playing", function () { if (sound && v.muted) sound.hidden = false; });
+      if (sound) sound.addEventListener("click", function () {
+        v.muted = false; v.removeAttribute("muted"); hideSound();
+        if (v.paused) { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); }
+        track("webinar_sound_on");
+      });
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { hideSound(); });
     } else {
       var f = document.createElement("iframe");
-      f.src = "https://iframe.mediadelivery.net/embed/" + encodeURIComponent(C.bunny.libraryId) + "/" + encodeURIComponent(C.bunny.videoId) + "?preload=true";
+      f.src = "https://iframe.mediadelivery.net/embed/" + encodeURIComponent(C.bunny.libraryId) + "/" + encodeURIComponent(C.bunny.videoId) + "?autoplay=true&muted=true&preload=true";
       f.allow = "accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen";
       f.setAttribute("allowfullscreen", "");
       f.title = "Why More Leads Aren’t Turning Into More Sales";
-      box.appendChild(f);
-      var s = document.createElement("script");
-      s.src = "https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js";
-      s.onload = function () {
-        var p = new playerjs.Player(f);
-        p.on("ready", function () {
-          p.on("play", onPlay);
-          p.on("timeupdate", function (d) { onTime(d.seconds, d.duration); });
-          p.on("seeked", function () { last = null; });
-          p.on("ended", onEnded);
-        });
-      };
-      document.head.appendChild(s);
+      box.insertBefore(f, sound);
     }
   }
 })();
