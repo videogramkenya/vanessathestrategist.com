@@ -334,7 +334,7 @@
   }
 
   function sendButton(link, id) {
-    return '<a class="button sl-wa" id="' + id + '" href="' + esc(link) + '" target="_blank" rel="noopener">Send my scorecard on WhatsApp</a>';
+    return '<a class="button sl-wa" id="' + id + '" href="' + esc(link) + '" target="_blank" rel="noopener">Send my result on WhatsApp</a>';
   }
 
   /* Keep a finished result (ticket #065, send-back 5): a reload after going to WhatsApp shows it again. The twelve
@@ -374,35 +374,40 @@
     var v = view(ans, r);
     var h = '<p class="eyebrow">Your scorecard</p><h2>' + esc(v.h2) + '</h2><p class="lead">' + esc(v.lead) + '</p>';
     h += '<div class="sl-hero"><p class="sl-k">Your weakest area, from your answers</p><p class="sl-big">' + esc(v.hero.name) + '</p><p>' + esc(v.hero.line) + '</p><p class="sl-fixl">' + (v.hero.fixLabel ? '<b>' + esc(v.hero.fixLabel) + '</b> ' : '') + esc(v.hero.fix) + '</p></div>';
-    h += '<div class="sl-send-top">' + sendButton(link, "sl-send-top") + '<p class="small">Your result, in one message, to us on WhatsApp. You can read it before you send it.</p></div>';
-    h += '<p class="sl-recap">' + esc(v.recap) + '</p>';
-    h += '<p class="sl-scale">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. The score is not the money: the shilling figure under each area is the estimate. Where areas share a score, the lower leak number is listed first.</p>';
+    /* The breakdown, shown (Alex, 28 Nov 2026, v2): one card per leak, the same layout for all six. */
+    h += '<div class="sl-break"><p class="sl-recap">' + esc(v.recap) + ' Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. The score is not the money: the shilling figure under each area is the estimate. Where areas share a score, the lower leak number is listed first.</p>';
     h += '<ul class="sl-leaks">';
     v.cards.forEach(function (c, i) {
-      var calmTags = c.band === "ok";
-      var tag = c.tags.map(function (t, j) { return '<span class="' + (j === 0 && i < 2 && !calmTags ? 'sl-tag' : 'sl-tie') + '">' + esc(t) + '</span>'; }).join(' ');
-      h += '<li class="sl-lk' + (i < 2 && !calmTags ? ' sl-worst' : '') + '"><p class="sl-ln">' + c.label + (tag ? ' ' + tag : '') + '</p>';
-      h += '<div class="sl-top"><span class="sl-nm">' + esc(c.name) + '</span><span class="sl-sc sl-' + c.band + '">' + c.bandWord + ' &middot; ' + c.score + ' of 100</span></div>';
+      var calmTags = c.band === "ok", marked = i < 2 && !calmTags;
+      var tag = c.tags.map(function (t, j) { return '<span class="' + (j === 0 && marked ? 'sl-tag' : 'sl-tie') + '">' + esc(t) + '</span>'; }).join('');
+      h += '<li class="sl-lk sl-lk-' + c.band + (marked ? ' sl-worst' : '') + (marked && i === 0 ? ' sl-worst1' : '') + '">';
+      h += '<div class="sl-top"><span class="sl-nm">' + esc(c.name) + '</span><span class="sl-sc sl-' + c.band + '"><b>' + c.score + '</b>/100</span></div>';
       h += '<div class="sl-track" aria-hidden="true"><div class="sl-fill sl-bg-' + c.band + '" style="width:' + c.score + '%"></div></div>';
-      if (c.line) h += '<p>' + esc(c.line) + '</p>'; /* the weakest one's line is in the box above */
-      if (c.cost) h += '<p class="' + (c.note ? 'sl-note' : 'sl-cost') + '">' + esc(c.cost) + '</p>';
+      h += '<p class="sl-meta"><span class="sl-pill sl-pill-' + c.band + '">' + c.bandWord + '</span>' + tag + '<span class="sl-ln">' + c.label + '</span></p>';
+      if (c.line) h += '<p class="sl-line">' + esc(c.line) + '</p>'; /* the weakest one's line is in the box above */
+      if (c.cost && c.note) h += '<p class="sl-note">' + esc(c.cost) + '</p>';
+      else if (c.cost) {
+        var cut = c.cost.indexOf(": ");
+        h += '<p class="sl-cost"><span class="sl-cost-k">' + esc(c.cost.slice(0, cut)) + '</span><span class="sl-cost-v">' + esc(c.cost.slice(cut + 2)) + '</span></p>';
+      }
       h += '</li>';
     });
     h += '</ul>';
-    h += '<div class="sl-cta"><h3>Then what?</h3>';
-    h += '<p>Send your result through on WhatsApp and we will tell you which leak to fix first, and whether it is worth fixing at all.</p>';
-    h += '<p>There are two ways this goes. Either we hand you the system and you run it, which is what most shops want. Or we run the whole thing for you, which only makes sense above a certain size, and we will tell you straight whether you are there.</p>';
-    h += '<p>Either way the answer depends on your numbers, which is why we ask for them before we say anything.</p>';
-    h += sendButton(link, "sl-send");
+    h += '<p class="sl-fine"><b>How this was worked out.</b> Your scores come from your own answers. The shilling estimates combine your revenue, average order value and message volume with benchmarks from one Kenyan shop whose entire inbox we read: 768 customers over three weeks, 157 orders, 20% of customers placing an order, 11.5% going quiet after the price, 6.5% never getting a useful reply at all. Where you said you did not know a number, we assumed the middle. These are estimates for a conversation, not an audit, and your real figures will differ.</p></div>';
+    /* The one next step (Alex, 28 Nov 2026): Alex's words as approved, after the breakdown (v2). The button keeps its
+       id "sl-send-top", so the click event is the same as before. */
+    h += '<div class="sl-cta sl-send-top"><h3>Get your fix plan on WhatsApp</h3>';
+    h += '<ul class="sl-gets"><li>Which leak to fix first, for your numbers</li><li>Whether it is worth fixing at your size</li><li>What it costs: a published monthly price, no surprise pitch</li></ul>';
+    h += sendButton(link, "sl-send-top");
+    h += '<p class="sl-wa-note">Your result is already typed in. Takes 10 seconds. Replies in minutes.</p>';
     h += '<details class="sl-preview"><summary>See the message first</summary><pre id="sl-msg">' + esc(text) + '</pre></details></div>';
-    h += '<p class="sl-fine"><b>How this was worked out.</b> Your scores come from your own answers. The shilling estimates combine your revenue, average order value and message volume with benchmarks from one Kenyan shop whose entire inbox we read: 768 customers over three weeks, 157 orders, 20% of customers placing an order, 11.5% going quiet after the price, 6.5% never getting a useful reply at all. Where you said you did not know a number, we assumed the middle. These are estimates for a conversation, not an audit, and your real figures will differ.</p>';
     h += '<button class="sl-ghost" type="button" id="sl-again">Start again</button>';
     res.innerHTML = h;
     quiz.hidden = true; res.hidden = false;
     box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); /* always: same place every time */
     var hd = res.querySelector("h2"); if (hd) { hd.setAttribute("tabindex", "-1"); try { hd.focus({ preventScroll: true }); } catch (e) {} }
     track("scorecard_complete", { worst_1: LEAKS[r.worst[0]].n, worst_2: LEAKS[r.worst[1]].n });
-    ["sl-send-top", "sl-send"].forEach(function (id) {
+    ["sl-send-top"].forEach(function (id) { /* the second button (id "sl-send", in the old "Then what?" box) is gone */
       document.getElementById(id).addEventListener("click", function () { track("scorecard_whatsapp_click", { worst_1: LEAKS[r.worst[0]].n, button: id }); });
     });
     document.getElementById("sl-again").addEventListener("click", function () {
