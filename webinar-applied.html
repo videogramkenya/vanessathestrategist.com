@@ -32,14 +32,14 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 </head>
 <body data-page="applied">
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P5KF3FN9" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<header><a href="https://www.vanessathestrategist.com/" aria-label="Vanessa The Strategist home"><img class="brand-logo" src="https://www.vanessathestrategist.com/logo-vanessa-gold.png" alt="Vanessa The Strategist"></a></header>
+<header class="nav"><div class="wrap navin"><a class="brand" href="https://www.vanessathestrategist.com/" aria-label="Vanessa The Strategist home"><img class="blogo" src="https://www.vanessathestrategist.com/logo-vanessa-gold.png" alt="Vanessa The Strategist" width="520" height="83"><span aria-hidden="true">The Strategist</span></a></div></header>
 <main>
-<section class="after">
+<section class="after hsub"><div class="wrap">
 <p class="eyebrow">CommerceOS Revenue Growth Assessment</p>
 <h1>Thank you. We have your application.</h1>
 <p class="lead">If your business is a suitable fit, we&rsquo;ll be in touch to arrange the next conversation.</p>
-</section>
-<section class="blk">
+</div></section>
+<section class="blk"><div class="wrap">
 <p class="eyebrow">What happens next</p>
 <ol class="steps4 steps3">
 <li><h3>We assess your opportunity.</h3><p>We look for revenue bottlenecks and whether we are a fit.</p></li>
@@ -47,13 +47,21 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <li><h3>Explore CommerceOS.</h3><p>Where it makes sense, we show how it would connect your acquisition, creative, sales and revenue.</p></li>
 </ol>
 <p class="small">This is an assessment, not an automatic acceptance into a partnership.</p>
-</section>
-<section class="blk">
+</div></section>
+<section class="blk"><div class="wrap">
 <p class="lead" style="margin:0 0 18px">A question while you wait?</p>
-<a class="button" href="https://wa.me/254111502712?text=Hi%20Vanessa%2C%20I%20just%20sent%20my%20CommerceOS%20Revenue%20Growth%20Assessment%20application." target="_blank" rel="noopener">Message Vanessa on WhatsApp <span aria-hidden="true">&rarr;</span></a>
-</section>
+<a class="button" id="applied-wa" href="/webinar" target="_blank" rel="noopener">Message Vanessa on WhatsApp <span aria-hidden="true">&rarr;</span></a>
+</div></section>
 </main>
-<footer><span>Videogram Kenya</span><a href="https://www.vanessathestrategist.com/privacy">Privacy policy</a></footer>
+<footer><div class="wrap"><img class="flogo" src="https://www.vanessathestrategist.com/logo-vanessa-gold.png" alt="" width="520" height="83" loading="lazy"><div class="fine"><span>Vanessa The Strategist &middot; Videogram Kenya</span><a href="https://www.vanessathestrategist.com/privacy">Privacy policy</a></div></div></footer>
+<script src="/webinar-config.js"></script>
+<script>
+/* The WhatsApp number comes from webinar-config.js, the one place it is set (ticket #065). */
+(function () {
+  var a = document.getElementById('applied-wa'), n = (window.WEBINAR_CONFIG || {}).whatsappNumber;
+  if (a && n) a.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hi Vanessa, I just sent my CommerceOS Revenue Growth Assessment application.');
+})();
+</script>
 <script>
 /* Counts one application per real submit: the watch page sets this flag only after the answers were saved. */
 (function () {

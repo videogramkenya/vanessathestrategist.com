@@ -37,6 +37,23 @@
   }
   function track(name, params) { try { if (window.analyticsEnabled) gtag("event", name, params || {}); } catch (e) {} }
 
+  /* Ad ID (ticket #065, 26 Nov 2026). Each Meta ad links to /webinar?ad=<its id>. The id is kept for this
+     visit (session storage) AND carried in the address to the watch page, so it survives the sign-up even
+     when the browser refuses storage. The scorecard puts it into the WhatsApp message; "no ad" when absent.
+     Only letters, digits, dot, dash and underscore are kept (at most 64), so nothing odd reaches the message. */
+  var AD = "webinar_ad";
+  function cleanAd(v) {
+    var raw = String(v || "");
+    if (/[{}]/.test(raw)) return ""; /* a placeholder such as {{ad.id}} that the ad never filled in: no ad */
+    return raw.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 64);
+  }
+  function adFromAddress() {
+    try { return cleanAd(new URLSearchParams(location.search).get("ad")); } catch (e) { return ""; }
+  }
+  var adId = adFromAddress();
+  if (adId) store(AD, adId); else adId = cleanAd(fetchStore(AD));
+  function adQuery() { return adId ? "?ad=" + encodeURIComponent(adId) : ""; }
+
   /* ---------- sign-up page ---------- */
   if (page === "signup") {
     var form = document.getElementById("signup-form");
@@ -60,8 +77,9 @@
           var ref = { lead_id: res.body.lead_id || null, sig: res.body.sig || null };
           var saved = store(KEY, ref);
           drop(SENT); /* a new sign-up starts a fresh record of progress sent, so it reaches this lead */
+          drop("sixleaks_answers"); /* and without anyone's kept scorecard result (the watch address carries no ?sl=) */
           track("webinar_signup");
-          location.assign("/webinar/watch" + (saved ? "" : "#" + toHash(ref)));
+          location.assign("/webinar/watch" + adQuery() + (saved ? "" : "#" + toHash(ref)));
         } else {
           btn.disabled = false;
           msg.textContent = "Something went wrong on our side. Please try again in a moment.";
@@ -73,10 +91,49 @@
     });
   }
 
+  /* ---------- application page (/webinar/apply, ticket #065) ----------
+     The CommerceOS application moved here from under the video, unchanged. It still saves to the person's
+     own lead when this browser holds their sign-up; otherwise the page falls back to WhatsApp, as before.
+     No sign-up is required to open it: the bot sends this address to people who qualify. */
+  if (page === "apply") {
+    /* Where the lead reference comes from (ticket #065, send-back 5):
+       1. the address, after #: /webinar/apply#l=<lead id>&s=<signature>. This is the link the bot sends in WhatsApp
+          (#066); it works in any browser, because nothing depends on this tab having signed up;
+       2. this tab's own sign-up (session storage), as before;
+       3. neither: the page asks for first name, last name and email and makes the reference itself through the
+          existing sign-up call (same receiver, same checks, same lead if the email already has one), then saves the
+          application onto it. No receiver change is needed. WhatsApp stays only as the fallback when a save fails. */
+    var asess = fromHash() || fetchStore(KEY);
+    if (asess && asess.lead_id && asess.sig) store(KEY, asess);
+    var aloaded = Date.now();
+    window.WEBINAR_APPLY = {
+      canSend: !!(asess && asess.lead_id && asess.sig),
+      signup: function (first, last, email) {
+        /* 30 s: a new lead takes up to about 15 s (measured 14.8 s on DEMO, 26 Nov 2026) */
+        return send({ type: "signup", first_name: first, last_name: last, email: email, hpx: "", elapsed_ms: Date.now() - aloaded }, 30000).then(function (res) {
+          if (!(res.status === 200 && res.body && res.body.ok && res.body.lead_id && res.body.sig)) throw new Error("not signed up");
+          asess = { lead_id: String(res.body.lead_id), sig: res.body.sig };
+          store(KEY, asess); drop(SENT);
+          window.WEBINAR_APPLY.canSend = true;
+          track("commerceos_apply_details_saved");
+          return true;
+        });
+      },
+      /* Saved onto whatever lead the sign-up returned, as since #046. An email that already has a lead gets that lead,
+         so its card fields are written again: a known gap, moved to its own ticket. */
+      send: function (answers) { return send({ type: "application", lead_id: asess.lead_id, sig: asess.sig, answers: answers }, 15000); }
+    };
+    var who = document.getElementById("apply-who");
+    if (who && !window.WEBINAR_APPLY.canSend) {
+      who.hidden = false;
+      Array.prototype.forEach.call(who.querySelectorAll("input"), function (i) { i.required = true; });
+    }
+  }
+
   /* ---------- watch page ---------- */
   if (page === "watch") {
     var sess = fromHash() || fetchStore(KEY);
-    if (!sess) { location.replace("/webinar"); return; }
+    if (!sess) { location.replace("/webinar" + adQuery()); return; }
     var box = document.getElementById("player");
     var next = document.getElementById("next");
     var sent = fetchStore(SENT) || {};
@@ -94,7 +151,7 @@
       }).catch(function () { inflight[ev] = false; });
       track("webinar_" + ev);
     }
-    function showNext() { next.classList.add("ready"); }
+    function showNext() { if (next) next.classList.add("ready"); }
     function onPlay() { report("started"); }
     var position = 0, lastSentWatched = 0, watchSends = 0;
     function onTime(t, dur) {
@@ -125,13 +182,9 @@
     if (document.addEventListener) document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") reportWatch("hidden"); });
     if (window.addEventListener) window.addEventListener("pagehide", function () { reportWatch("pagehide"); });
 
-    /* CommerceOS application (13 Nov 2026): sent with the same signed lead reference as the progress notes,
-       so the answers land as a note on this person's own lead. canSend is false when the lead reference
-       was lost (a browser that refuses storage and an address without the reference). */
-    window.WEBINAR_APPLY = {
-      canSend: !!(sess.lead_id && sess.sig),
-      send: function (answers) { return send({ type: "application", lead_id: sess.lead_id, sig: sess.sig, answers: answers }, 15000); }
-    };
+    /* For the Six Leaks scorecard under the video (ticket #065): the ad ID and the lead number go into
+       its WhatsApp message. The signature never does. */
+    window.WEBINAR_SESSION = { ad: adId || "", lead_id: sess.lead_id || "" };
 
     if (C.html5Url) {
       var v = document.createElement("video");
