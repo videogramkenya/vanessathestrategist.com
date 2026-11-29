@@ -319,7 +319,7 @@
           /* a tap leaves focus (and on phones a hover look) on the spot; drop it so the next question looks untouched */
           try { b.blur(); } catch (e) {}
           idx++; render(); keepInView();
-        }, 180);
+        }, 260);   /* #072 design challenge 1, finding 10: the chosen tick stays visible for a moment */
       });
     });
   }
@@ -330,7 +330,10 @@
   }
   function setNext(ok) {
     next.disabled = !ok;
-    nhint.textContent = ok ? "" : "Pick an answer to go on.";
+    /* #072 design challenge 1, finding 10: a tap on an answer moves on by itself, so a greyed Next only suggests a step
+       that does not exist. It stays out of sight (keeping its place) until this question has an answer. */
+    next.style.visibility = ok ? "visible" : "hidden";
+    nhint.textContent = "";
   }
 
   function sendButton(link, id) {

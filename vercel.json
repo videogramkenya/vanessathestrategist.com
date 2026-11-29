@@ -89,7 +89,7 @@
     },
     {
       "source": "/webinar",
-      "destination": "/webinar.html"
+      "destination": "/webinar-watch.html"
     },
     {
       "source": "/webinar/watch",
