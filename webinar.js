@@ -1,6 +1,6 @@
 /* Recorded webinar. Draft 3 Nov 2026 (ticket #046). Ticket #072, 28 Nov 2026: no sign-up form and no record of who
    watches or for how long (Alex's decision, Vanessa's Launch Pack v3). The video page is /webinar itself; the video starts
-   muted with captions on. The page with the form is kept as git tag webinar-with-signup-form-2026-11-28. */
+   muted; the recording carries Vanessa's own captions (Alex, 29 Nov 2026). The page with the form is kept as git tag webinar-with-signup-form-2026-11-28. */
 (function () {
   var C = window.WEBINAR_CONFIG || {};
   var KEY = "webinar_session", SENT = "webinar_sent";
@@ -92,8 +92,10 @@
   }
 
   /* ---------- video page (/webinar and the old /webinar/watch) ----------
-     No gate and no reporting: nothing about the visit is sent anywhere (ticket #072). The video starts muted, with
-     captions on (the browser allows a muted video to start by itself); "Tap for sound" turns the sound on. If the
+     No gate and no reporting: nothing about the visit is sent anywhere (ticket #072). The video starts muted (the
+     browser allows a muted video to start by itself); its captions are in the recording itself. "Tap for sound" turns
+     the sound on, and on the first tap in the first 30 seconds starts the video again from 0:00, so the opening line is
+     heard (design challenge 1, finding 4). If the
      browser still refuses to start it (for example a phone in low-power mode), the normal play button is there. */
   if (page === "watch") {
     var box = document.getElementById("player");
@@ -108,23 +110,13 @@
       v.controls = true; v.muted = true; v.autoplay = true;
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", "");
       v.preload = "auto"; if (C.posterUrl) v.poster = C.posterUrl; v.src = C.html5Url;
-      if (C.captionsUrl) {
-        var tr = document.createElement("track");
-        tr.kind = "captions"; tr.label = "English"; tr.srclang = "en"; tr.src = C.captionsUrl; tr.default = true;
-        v.appendChild(tr);
-      }
       box.insertBefore(v, sound);
-      var showCaptions = function () {
-        if (v.textTracks && v.textTracks[0] && v.textTracks[0].mode !== "showing" && !v.dataset.captionsSet) {
-          v.textTracks[0].mode = "showing"; v.dataset.captionsSet = "1";
-        }
-      };
-      v.addEventListener("loadedmetadata", showCaptions);
       var hideSound = function () { if (sound) sound.hidden = true; };
       v.addEventListener("volumechange", function () { if (!v.muted) hideSound(); });
       v.addEventListener("playing", function () { if (sound && v.muted) sound.hidden = false; });
       if (sound) sound.addEventListener("click", function () {
         v.muted = false; v.removeAttribute("muted"); hideSound();
+        if (v.currentTime < 30) { try { v.currentTime = 0; } catch (e) {} }
         if (v.paused) { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); }
         track("webinar_sound_on");
       });

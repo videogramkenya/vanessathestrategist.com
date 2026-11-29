@@ -13,9 +13,6 @@
     bunny: { libraryId: "REPLACE_AT_GO_LIVE", videoId: "REPLACE_AT_GO_LIVE" },
     html5Url: "/webinar-media/why-more-leads-arent-turning-into-more-sales.mp4", /* the recording, hosted on her own site (Alex, 4 Nov 2026) */
     posterUrl: "/webinar-media/why-more-leads-poster.jpg",
-    /* Captions, on from the start (ticket #072). Made on the laptop from the recording with Whisper, then read through;
-       Vanessa has not checked them. */
-    captionsUrl: "/webinar-media/why-more-leads-captions.vtt",
     /* The ONE place the WhatsApp number is set for the webinar pages: the scorecard result, the application's
        fallback and the thank-you page all read it. Confirmed 26 Nov 2026: it is in Vanessa's own scorecard draft
        and is her WhatsApp on her live homepage (decision 2026-11-26_webinar_becomes_six_leaks_funnel.md).
