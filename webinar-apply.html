@@ -29,6 +29,8 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <title>Apply: Revenue Growth Assessment | Vanessa The Strategist</title>
 <link rel="stylesheet" href="/vanessa-site-fonts.css">
 <link rel="stylesheet" href="/webinar.css">
+<script src="/meta-pixel.js"></script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1494300569293143&amp;ev=PageView&amp;noscript=1"/></noscript>
 </head>
 <body data-page="apply">
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P5KF3FN9" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -179,7 +181,7 @@ document.querySelectorAll('[data-cta]').forEach(function (link) {
     Object.keys(labels).forEach(function (name) { lines.push(labels[name]); lines.push(value(name)); lines.push(''); });
     return 'https://wa.me/' + ((window.WEBINAR_CONFIG || {}).whatsappNumber || '') + '?text=' + encodeURIComponent(lines.join('\n'));
   }
-  function track(name, extra) { try { if (window.analyticsEnabled) gtag('event', name, Object.assign({ offer: 'commerceos' }, extra || {})); } catch (e) {} }
+  function track(name, extra) { try { if (window.analyticsEnabled) gtag('event', name, Object.assign({ offer: 'commerceos' }, extra || {})); } catch (e) {} try { if (window.metaEvent) window.metaEvent(name); } catch (e) {} }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var apply = window.WEBINAR_APPLY;

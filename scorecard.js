@@ -283,7 +283,7 @@
   var calm = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-  function track(name, params) { try { if (root.analyticsEnabled) gtag("event", name, params || {}); } catch (e) {} }
+  function track(name, params) { try { if (root.analyticsEnabled) gtag("event", name, params || {}); } catch (e) {} try { if (root.metaEvent) root.metaEvent(name); } catch (e) {} }
   /* Keep the scorecard's top in view without jumping back up to the video. */
   function keepInView(evenIfBelow) {
     var top = box.getBoundingClientRect().top;
