@@ -30,6 +30,8 @@
       var m = MAP[name]; if (!m) return;
       if (name === "scorecard_whatsapp_click") { if (sentLead) return; sentLead = true; }
       if (m[2]) w.fbq(m[0], m[1], m[2]); else w.fbq(m[0], m[1]);
+      // Alex, 1 Dec 2026: a custom event for the same tap, so a Sales campaign can use it through a custom conversion.
+      if (name === "scorecard_whatsapp_click") w.fbq("trackCustom", "ScorecardSentToWhatsApp");
     } catch (e) {}
   };
 }(window, document));
