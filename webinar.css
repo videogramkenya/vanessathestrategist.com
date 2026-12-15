@@ -111,14 +111,14 @@ input[type=text]:focus-visible,input[type=email]:focus-visible,textarea:focus-vi
 .sl-bench{font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.55;color:var(--ink);margin:0 0 1rem}
 .sl-bench b{font-family:var(--dsp);font-weight:800;color:var(--mag);letter-spacing:-.01em}
 .sl .lead{font-size:1rem;margin:0 0 1.8rem}
-#sl-quiz{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:0 clamp(1.2rem,3vw,2.2rem) clamp(1.2rem,3vw,2rem)}
+#sl-quiz,#slp-quiz{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:0 clamp(1.2rem,3vw,2.2rem) clamp(1.2rem,3vw,2rem)}
 .sl-prog{position:sticky;top:64px;z-index:2;background:#fff;padding:clamp(1.2rem,3vw,1.8rem) 0 .9rem;border-radius:16px 16px 0 0}
 .sl-plabel{display:flex;justify-content:space-between;gap:12px;font-family:var(--mno);font-size:.68rem;color:var(--faint);margin:0 0 .7rem;max-width:none}
 .sl-plabel span:first-child{color:var(--mag)}
 .sl-bar{height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
 .sl-pfill{height:100%;width:0;background:var(--mag);border-radius:2px;transition:width .25s ease}
-#sl-q{padding:1.2rem 0 0}
-#sl-q h3{font-size:clamp(1.3rem,2.6vw,1.9rem);letter-spacing:-.025em;line-height:1.1;margin:0 0 .6rem}
+#sl-q,#slp-q{padding:1.2rem 0 0}
+#sl-q h3,#slp-q h3{font-size:clamp(1.3rem,2.6vw,1.9rem);letter-spacing:-.025em;line-height:1.1;margin:0 0 .6rem}
 .sl-hint{font-size:.92rem;color:var(--soft);margin:0 0 .4rem}
 /* her .qopt rows, numbered 01, 02 ... in mono like her own quiz */
 .sl-opts{display:grid;gap:.55rem;margin-top:1.1rem;counter-reset:slo}
@@ -132,10 +132,10 @@ input[type=text]:focus-visible,input[type=email]:focus-visible,textarea:focus-vi
 .sl-actions{display:flex;justify-content:space-between;gap:.65rem;margin-top:1.6rem}
 .sl-actions .button[disabled]{opacity:.35;cursor:not-allowed;transform:none}
 .sl-nhint{min-height:1.4em;margin:.5rem 0 0;font-size:.86rem;color:var(--soft);text-align:right;max-width:none}
-#sl-results h2:focus{outline:none}
+#sl-results h2:focus,#slp-results h2:focus{outline:none}
 
 /* result */
-#sl-results .lead{margin:0 0 1.6rem}
+#sl-results .lead,#slp-results .lead{margin:0 0 1.6rem}
 /* the weakest area: her solid accent panel (Property Select, "Your team gets involved ...") */
 .sl-hero{background:var(--mag);color:#fff;border-radius:13px;padding:1.4rem 1.5rem;margin:0 0 1.2rem}
 .sl-hero p{margin:0;color:#fff;max-width:60ch}
@@ -285,7 +285,7 @@ footer .fine a{display:inline-flex;align-items:center;min-height:44px;margin:-12
   .sl-cta{padding:1.5rem 1.1rem}
   .sl-cta .sl-wa{padding:.95rem .8rem}
   .sl-actions .button,.sl-actions .sl-ghost{flex:1}
-  #sl-quiz{border-radius:13px}
+  #sl-quiz,#slp-quiz{border-radius:13px}
 }
 @media(max-width:360px){.sl-wa{font-size:.88rem;gap:.4rem}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
