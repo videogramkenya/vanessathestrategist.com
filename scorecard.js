@@ -194,7 +194,8 @@
   /* Keep the scorecard's top in view without jumping back up to the video. */
   function keepInView(evenIfBelow) {
     var top = box.getBoundingClientRect().top;
-    if (top < 0 || (evenIfBelow && top > root.innerHeight * 0.25)) box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    if (top < 72) box.scrollIntoView({ behavior: "auto", block: "start" }); /* the next question: a quick jump, never under the sticky header */
+    else if (evenIfBelow && top > root.innerHeight * 0.25) box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   }
 
   /* A finished result stays in the address (?sl=e or p, then 11 option numbers), so a reload after going to
