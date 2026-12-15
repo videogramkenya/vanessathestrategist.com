@@ -111,14 +111,14 @@ input[type=text]:focus-visible,input[type=email]:focus-visible,textarea:focus-vi
 .sl-bench{font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.55;color:var(--ink);margin:0 0 1rem}
 .sl-bench b{font-family:var(--dsp);font-weight:800;color:var(--mag);letter-spacing:-.01em}
 .sl .lead{font-size:1rem;margin:0 0 1.8rem}
-#sl-quiz,#slp-quiz{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:0 clamp(1.2rem,3vw,2.2rem) clamp(1.2rem,3vw,2rem)}
+#sl-root .sl-card{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:0 clamp(1.2rem,3vw,2.2rem) clamp(1.2rem,3vw,2rem)}
 .sl-prog{position:sticky;top:64px;z-index:2;background:#fff;padding:clamp(1.2rem,3vw,1.8rem) 0 .9rem;border-radius:16px 16px 0 0}
 .sl-plabel{display:flex;justify-content:space-between;gap:12px;font-family:var(--mno);font-size:.68rem;color:var(--faint);margin:0 0 .7rem;max-width:none}
 .sl-plabel span:first-child{color:var(--mag)}
 .sl-bar{height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
 .sl-pfill{height:100%;width:0;background:var(--mag);border-radius:2px;transition:width .25s ease}
-#sl-q,#slp-q{padding:1.2rem 0 0}
-#sl-q h3,#slp-q h3{font-size:clamp(1.3rem,2.6vw,1.9rem);letter-spacing:-.025em;line-height:1.1;margin:0 0 .6rem}
+#sl-stage{padding:1.2rem 0 0}
+#sl-stage .sl-qh{font-size:clamp(1.3rem,2.6vw,1.9rem);letter-spacing:-.025em;line-height:1.1;margin:0 0 .6rem}
 .sl-hint{font-size:.92rem;color:var(--soft);margin:0 0 .4rem}
 /* her .qopt rows, numbered 01, 02 ... in mono like her own quiz */
 .sl-opts{display:grid;gap:.55rem;margin-top:1.1rem;counter-reset:slo}
@@ -132,10 +132,10 @@ input[type=text]:focus-visible,input[type=email]:focus-visible,textarea:focus-vi
 .sl-actions{display:flex;justify-content:space-between;gap:.65rem;margin-top:1.6rem}
 .sl-actions .button[disabled]{opacity:.35;cursor:not-allowed;transform:none}
 .sl-nhint{min-height:1.4em;margin:.5rem 0 0;font-size:.86rem;color:var(--soft);text-align:right;max-width:none}
-#sl-results h2:focus,#slp-results h2:focus{outline:none}
+
 
 /* result */
-#sl-results .lead,#slp-results .lead{margin:0 0 1.6rem}
+
 /* the weakest area: her solid accent panel (Property Select, "Your team gets involved ...") */
 .sl-hero{background:var(--mag);color:#fff;border-radius:13px;padding:1.4rem 1.5rem;margin:0 0 1.2rem}
 .sl-hero p{margin:0;color:#fff;max-width:60ch}
@@ -285,7 +285,7 @@ footer .fine a{display:inline-flex;align-items:center;min-height:44px;margin:-12
   .sl-cta{padding:1.5rem 1.1rem}
   .sl-cta .sl-wa{padding:.95rem .8rem}
   .sl-actions .button,.sl-actions .sl-ghost{flex:1}
-  #sl-quiz,#slp-quiz{border-radius:13px}
+  #sl-root .sl-card{border-radius:13px}
 }
 @media(max-width:360px){.sl-wa{font-size:.88rem;gap:.4rem}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
@@ -299,4 +299,37 @@ footer .fine a{display:inline-flex;align-items:center;min-height:44px;margin:-12
 .sl-pick-s{font-size:.9rem;line-height:1.45;color:var(--soft)}
 @media(hover:hover){.sl-pick:hover{border-color:var(--mag);background:#FDF0F6}}
 .sl-pick:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
-.sl-onpace{background:var(--ink)}
+
+/* Vanessa's scorecard (rebuilt 15 Dec 2026): her screens, in the site's colours and fonts. */
+.sl-kick{font-family:var(--mno);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mag);margin:0 0 .7rem;max-width:none}
+.sl-sub{font-size:1rem;line-height:1.55;color:var(--soft);margin:0 0 1.3rem;max-width:56ch}
+#sl-stage .sl-picks{margin-top:.2rem}
+.sl-actions:has(#sl-back[hidden]){display:none}
+#sl-back[hidden]{display:none}
+.sl-worsts{display:grid;gap:.6rem;margin:0 0 1.4rem}
+.sl-w{background:var(--wash);border-radius:11px;padding:1rem 1.15rem}
+.sl-w p{margin:0;max-width:62ch}
+.sl-wr{font-family:var(--mno);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.sl-wn{font-family:var(--dsp);font-size:1.2rem;font-weight:800;letter-spacing:-.015em;color:var(--ink);margin:.3rem 0 .3rem!important}
+.sl-wx{font-size:.95rem;line-height:1.5;color:var(--ink2)}
+.sl-rows{display:grid;gap:.55rem;margin:0 0 1.6rem}
+.sl-row{display:grid;grid-template-columns:minmax(7.5rem,9.5rem) 1fr 2rem;align-items:center;gap:.75rem}
+.sl-rn{font-size:.88rem;color:var(--ink2);line-height:1.25}
+.sl-row .sl-track{margin:0;height:8px}
+.sl-row .sl-fill{display:block}
+.sl-rv{font-family:var(--mno);font-size:.74rem;color:var(--faint);text-align:right}
+.sl-cta-p{color:#E6E2EC;font-size:1rem;line-height:1.5;margin:0 0 1.2rem;max-width:58ch}
+.sl-slots{display:grid;gap:.6rem;margin:0 0 1rem}
+.sl-slot{display:grid;gap:.15rem;width:100%;min-height:56px;text-align:left;font:inherit;font-weight:700;font-size:1rem;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:11px;padding:.8rem 1.1rem;cursor:pointer;transition:border-color .15s,background .15s}
+.sl-slot small{font-weight:400;font-size:.84rem;color:#C9C4D2}
+@media(hover:hover){.sl-slot:hover{border-color:#fff}}
+.sl-slot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sl-slot[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+.sl-slot[aria-pressed="true"] small{color:var(--soft)}
+.sl-cta .sl-wa{width:100%;justify-content:center}
+.sl-copy{background:var(--wash);border:1px solid var(--rule);border-radius:13px;padding:1rem 1.15rem 1.1rem;margin:0 0 1.2rem}
+.sl-copyh{font-family:var(--mno);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:0 0 .6rem;max-width:none}
+.sl-copy pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mno);font-size:.78rem;line-height:1.6;color:var(--ink);margin:0 0 .9rem}
+.sl-copybtn{font:inherit;font-weight:600;font-size:.9rem;min-height:44px;padding:.55rem 1.1rem;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+.sl-copybtn:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+@media(max-width:520px){.sl-row{grid-template-columns:6.8rem 1fr 1.8rem;gap:.55rem}.sl-rn{font-size:.8rem}}
