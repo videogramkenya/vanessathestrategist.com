@@ -99,27 +99,38 @@
   function band(s) { return s >= 65 ? "bad" : (s >= 38 ? "watch" : "ok"); }
   function bandWord(s) { return { bad: "Leaking", watch: "Watch", ok: "Holding" }[band(s)]; }
 
-  /* Every text on the result screen, with no page code, so it can be tested. */
+  /* Every text on the result screen, with no page code, so it can be tested. Vanessa's leak line is shown only where
+     the answer behind it is Leaking (65 and over): her lines describe the worst case, so a milder answer gets no line
+     rather than one that contradicts it (design challenge 1, finding 1). */
   function view(answers, r) {
-    var v = {};
+    var v = {}, top = r.scores[r.order[0]], healthy = top < 38;
+    var sold = label(answers, "sold"); sold = sold.charAt(0).toLowerCase() + sold.slice(1);
     if (!r.onPace) {
       v.h2 = money(r.gap) + " a month in sales you are not making.";
       v.lead = "To clear your units by your date you need to sell about " + oneDp(r.need) + " a month. You are selling " +
-        oneDp(r.sold) + ". That gap is " + money(r.gap) + " of sales every month it stays open.";
+        sold + ". That gap is " + money(r.gap) + " of sales every month it stays open.";
     } else {
       v.h2 = "You are on pace to clear your units.";
-      v.lead = "At about " + oneDp(r.sold) + " a month you clear your units by your date. The leaks below are where the next sale gets lost.";
+      v.lead = "Selling " + sold + " a month, you clear your units by your date." +
+        (healthy ? "" : " The leaks below are where the next sale gets lost.");
     }
-    var w = r.worst[0];
-    v.hero = r.allBest
-      ? { k: "Your weakest area, from your answers", name: LEAKS[w].n, line: "From your answers, all six are holding. Nothing here needs fixing first." }
-      : { k: "Your weakest area, from your answers", name: LEAKS[w].n, line: LEAKS[w].line };
+    var w = r.order[0];
+    if (healthy) v.hero = { k: "Your result", name: "Nothing here is badly broken.", line: "From your answers, all six are holding." };
+    else if (band(top) === "bad") v.hero = { k: "Your weakest area, from your answers", name: LEAKS[w].n, line: LEAKS[w].line };
+    else v.hero = { k: "Your weakest area, from your answers", name: LEAKS[w].n,
+                    line: "From your answers this is not leaking badly yet, but it scored highest of the six. It is the first place to look." };
+    var s1 = r.scores[r.order[1]];
     v.cards = r.order.map(function (k, i) {
-      var s = r.scores[k], tags = [];
-      if (i === 0) tags.push("Weakest"); else if (i === 1) tags.push("Second weakest");
+      var s = r.scores[k], tags = [], calm = band(s) === "ok";
+      if (!calm) {
+        if (i === 0) { tags.push("Weakest"); if (s1 === s) tags.push("same score as second weakest"); }
+        else if (i === 1) { tags.push("Second weakest"); if (r.scores[r.order[0]] === s) tags.push("same score as weakest"); }
+        else if (s === s1) tags.push("same score as second weakest");
+      }
       return { k: k, name: LEAKS[k].n, score: s, band: band(s), bandWord: bandWord(s), tags: tags,
-               line: i === 0 ? "" : (band(s) === "ok" ? "" : LEAKS[k].line) };
+               line: (i === 0 || band(s) !== "bad") ? "" : LEAKS[k].line };
     });
+    v.healthy = healthy;
     return v;
   }
 
@@ -222,12 +233,12 @@
     var link = whatsappLink(C.whatsappNumber || "", text);
     var v = view(ans, r);
     var h = '<p class="eyebrow">Your scorecard: property</p><h2>' + esc(v.h2) + '</h2><p class="lead">' + esc(v.lead) + '</p>';
-    h += '<div class="sl-hero' + (r.allBest ? ' sl-onpace' : '') + '"><p class="sl-k">' + esc(v.hero.k) + '</p><p class="sl-big">' + esc(v.hero.name) + '</p><p>' + esc(v.hero.line) + '</p></div>';
-    h += '<div class="sl-break"><p class="sl-recap">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking.</p>';
+    h += '<div class="sl-hero' + (v.healthy ? ' sl-onpace' : '') + '"><p class="sl-k">' + esc(v.hero.k) + '</p><p class="sl-big">' + esc(v.hero.name) + '</p><p>' + esc(v.hero.line) + '</p></div>';
+    h += '<div class="sl-break"><p class="sl-recap">Each area is scored from 0 to 100 from your answers. The higher the score, the worse it is leaking. Where areas score the same, the lower leak number is listed first.</p>';
     h += '<ul class="sl-leaks">';
     v.cards.forEach(function (c, i) {
       var marked = i < 2 && c.band !== "ok";
-      var tag = c.tags.map(function (t) { return '<span class="' + (marked ? 'sl-tag' : 'sl-tie') + '">' + esc(t) + '</span>'; }).join('');
+      var tag = c.tags.map(function (t, j) { return '<span class="' + (j === 0 && marked ? 'sl-tag' : 'sl-tie') + '">' + esc(t) + '</span>'; }).join('');
       h += '<li class="sl-lk sl-lk-' + c.band + (marked ? ' sl-worst' : '') + (marked && i === 0 ? ' sl-worst1' : '') + '">';
       h += '<div class="sl-top"><span class="sl-nm">' + esc(c.name) + '</span><span class="sl-sc sl-' + c.band + '"><b>' + c.score + '</b>/100</span></div>';
       h += '<div class="sl-track" aria-hidden="true"><div class="sl-fill sl-bg-' + c.band + '" style="width:' + c.score + '%"></div></div>';
@@ -236,9 +247,9 @@
       h += '</li>';
     });
     h += '</ul>';
-    h += '<p class="sl-fine"><b>How this was worked out.</b> Your scores come from your own answers. The sales figure uses only your own numbers: the units you have left, divided by the months you gave yourself, against what you sell a month now, at your average unit price. Each band is read at about its middle.</p></div>';
+    h += '<p class="sl-fine"><b>How this was worked out.</b> Your scores come from your own answers. The sales figure uses only your own numbers: the units you have left, divided by the months you gave yourself, against what you sell a month now, at your average unit price. Each band is read at about its middle; the open-ended ones as 150 units and KES 50M.</p></div>';
     h += '<div class="sl-cta sl-send-top"><h3>Talk it through with Vanessa</h3>';
-    h += '<ul class="sl-gets"><li>Which leak is costing you the most sales</li><li>What to fix first, for your development</li><li>A 30 minute call at a time that suits you</li></ul>';
+    h += '<ul class="sl-gets"><li>Which leak is costing you the most sales</li><li>What to fix first, for your development</li><li>A 30-minute call at a time that suits you</li></ul>';
     h += '<a class="button sl-wa" id="slp-send" href="' + esc(link) + '" target="_blank" rel="noopener">Send my result on WhatsApp</a>';
     h += '<p class="sl-wa-note">Your result is already typed in. Takes 10 seconds. Replies in minutes.</p>';
     h += '<details class="sl-preview"><summary>See the message first</summary><pre id="slp-msg">' + esc(text) + '</pre></details></div>';
