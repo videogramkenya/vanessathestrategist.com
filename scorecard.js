@@ -160,8 +160,9 @@
     var ranked = scored.slice().sort(function (a, c) { return c.score - a.score; }); /* a stable sort: ties keep leak order */
     return { branch: branch, m: b.money(nums), scored: scored, worst: ranked.slice(0, 2) };
   }
-  /* Her WhatsApp message, line for line. chosen = a slot label, or null. */
-  function summary(branch, pick, r, chosen) {
+  /* Her WhatsApp message, line for line, then two lines Alex added (15 Dec 2026) so the bot can tell which ad and which
+     webinar sign-up the lead came from: "Ad: <id or no ad>" and "Webinar lead: <id or none>". chosen = a slot label, or null. */
+  function summary(branch, pick, r, chosen, ad, lead) {
     var b = BRANCHES[branch], lines = [];
     lines.push("Six Leaks Scorecard");
     lines.push(branch === "ecom" ? "Online shop" : "Property");
@@ -171,6 +172,8 @@
     lines.push((r.m.short || r.m.label) + ": " + r.m.headline);
     lines.push("I'd like to talk about it.");
     if (chosen) lines.push(chosen.replace(", ", " at ") + " works for me.");
+    lines.push("Ad: " + (ad ? ad : "no ad"));
+    lines.push("Webinar lead: " + (lead ? lead : "none"));
     return lines.join("\n");
   }
   function whatsappLink(number, text) { return "https://wa.me/" + number + "?text=" + encodeURIComponent(text); }
@@ -301,7 +304,8 @@
 
     var send = document.getElementById("sl-send"), pre = document.getElementById("sl-msg"), copy = document.getElementById("sl-copy");
     function refresh() {
-      var text = summary(state.branch, state.pick, r, chosen);
+      var sess = root.WEBINAR_SESSION || {};
+      var text = summary(state.branch, state.pick, r, chosen, sess.ad, sess.lead_id);
       pre.textContent = text;
       send.href = whatsappLink(C.whatsappNumber || "", text);
     }
