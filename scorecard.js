@@ -304,7 +304,7 @@
     plabel.textContent = "Question " + (idx + 1) + " of " + Q.length;
     pbar.setAttribute("aria-valuenow", String(idx + 1));
     progress();
-    back.style.visibility = idx === 0 ? "hidden" : "visible";
+    back.style.visibility = "visible"; /* two-branch scorecard: Back on the first question returns to the choice of business */
     setNext(ans[q.id] !== undefined);
     next.textContent = idx === Q.length - 1 ? "See my leaks" : "Next";
     Array.prototype.forEach.call(body.querySelectorAll(".sl-opt"), function (b) {
@@ -436,7 +436,7 @@
     if (ans[Q[idx].id] === undefined) return;
     if (idx < Q.length - 1) { idx++; render(); keepInView(); } else showResults();
   });
-  back.addEventListener("click", function () { if (idx > 0) { idx--; render(); keepInView(); } });
+  back.addEventListener("click", function () { if (idx > 0) { idx--; render(); keepInView(); } else { quiz.hidden = true; intro.hidden = false; keepInView(); } });
 
   /* "Score your six leaks" buttons further down the page. No # in the address: it can hold the sign-up. */
   Array.prototype.forEach.call(document.querySelectorAll("[data-to-scorecard]"), function (b) {

@@ -54,8 +54,12 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <p class="eyebrow">Next: the Six Leaks Scorecard, 3 minutes</p>
 <h2 id="sl-title">Which two areas are your weakest?</h2>
 <p class="sl-bench">In three weeks, <b>768</b> people messaged a Nairobi shop. <b>157</b> of them placed an order. Nobody on that team could tell you what happened to the other <b>611</b>. We read all 10,348 messages. This scorecard is about the 611.</p>
-<p class="lead">Twelve questions about your own numbers. Three minutes. You get a score on each of the six, your two weakest areas, and roughly what the leaks are costing you a month.</p>
-<button type="button" class="button" id="sl-start">Start the scorecard <span aria-hidden="true">&rarr;</span></button>
+<p class="lead">The six leaks are the same six everywhere. What they cost you, and how you plug them, is not. Pick the one that fits and the questions change to match. About three minutes. You get a score on each of the six, your two weakest areas, and roughly what the leaks are costing you a month.</p>
+<div class="sl-picks" role="group" aria-label="Which of these is your business?">
+<p class="sl-pickq">Which of these is your business?</p>
+<button type="button" class="sl-pick" id="sl-start"><span class="sl-pick-t">I sell products online <span aria-hidden="true">&rarr;</span></span><span class="sl-pick-s">An online shop, a social commerce brand, orders through WhatsApp, Instagram or a website.</span></button>
+<button type="button" class="sl-pick" id="slp-start"><span class="sl-pick-t">I sell property <span aria-hidden="true">&rarr;</span></span><span class="sl-pick-s">A developer or an agency with units to move and a sales team to move them.</span></button>
+</div>
 <p class="sl-noemail">No email required to see your result.</p>
 </div>
 <div id="sl-quiz" hidden>
@@ -71,6 +75,19 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <p class="sl-nhint" id="sl-nhint" aria-live="polite"></p>
 </div>
 <div id="sl-results" hidden></div>
+<!-- Property branch (Vanessa's two-branch scorecard, 15 Dec 2026): its own quiz and result, so the shop scorecard above is unchanged. -->
+<div id="slp-quiz" hidden>
+<div class="sl-prog">
+<p class="sl-plabel"><span id="slp-part">Property: the six leaks</span><span id="slp-plabel">Question 1 of 11</span></p>
+<div class="sl-bar" id="slp-pbar" role="progressbar" aria-label="Scorecard progress" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1"><div class="sl-pfill" id="slp-pfill"></div></div>
+</div>
+<div id="slp-q" aria-live="polite"></div>
+<div class="sl-actions">
+<button type="button" class="sl-ghost" id="slp-back">Back</button>
+<button type="button" class="button" id="slp-next" disabled>Next</button>
+</div>
+</div>
+<div id="slp-results" hidden></div>
 </div></div></section>
 <section class="blk"><div class="wrap">
 <!-- Launch Pack v3, block 03. Ad spend and M-Pesa figures as the pack gives them ("confirmed by the founder", pack
@@ -136,5 +153,6 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <script src="/webinar-config.js"></script>
 <script src="/webinar.js"></script>
 <script src="/scorecard.js"></script>
+<script src="/scorecard-property.js"></script>
 </body>
 </html>
