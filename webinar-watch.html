@@ -50,17 +50,34 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <noscript><p class="small">Please turn on JavaScript to watch the training and use the scorecard.</p></noscript>
 </div></section>
 <section class="route" aria-label="The Six Leaks Scorecard"><div class="wrap"><div class="sl" id="sl-root">
-<!-- The Six Leaks Scorecard: Vanessa's own scorecard (her page of 14 Dec 2026), word for word, in the website's look.
-     scorecard.js draws each screen into sl-stage: the choice of business, six leak questions, five numbers, the result. -->
+<!-- The Six Leaks Scorecard. sl-intro holds the choice of business and Vanessa's property branch (scorecard-property.js,
+     her page of 14 Dec 2026, word for word, in the website's look). "I sell products online" opens the ORIGINAL
+     12-question shop scorecard below (scorecard.js, sl-quiz and sl-results), unchanged from live (Alex, 16 Dec 2026). -->
+<div id="sl-intro">
 <div class="sl-card">
 <div class="sl-prog">
 <p class="sl-plabel"><span>Videogram Kenya &middot; Six Leaks Scorecard</span></p>
-<div class="sl-bar" id="sl-pbar" role="progressbar" aria-label="Scorecard progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div class="sl-pfill" id="sl-pfill"></div></div>
+<div class="sl-bar" id="slp-pbar" role="progressbar" aria-label="Scorecard progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div class="sl-pfill" id="slp-pfill"></div></div>
 </div>
-<div id="sl-stage" aria-live="polite"></div>
-<div class="sl-actions"><button type="button" class="sl-ghost" id="sl-back" hidden><span aria-hidden="true">&larr;</span> Back</button></div>
+<div id="slp-stage" aria-live="polite"></div>
+<div class="sl-actions"><button type="button" class="sl-ghost" id="slp-back" hidden><span aria-hidden="true">&larr;</span> Back</button></div>
 </div>
 <p class="sl-noemail">Takes about 90 seconds. Nothing is stored on this page.</p>
+<button type="button" id="sl-start" hidden>I sell products online</button>
+</div>
+<div id="sl-quiz" hidden>
+<div class="sl-prog">
+<p class="sl-plabel"><span>The Six Leaks Scorecard</span><span id="sl-plabel">Question 1 of 12</span></p>
+<div class="sl-bar" id="sl-pbar" role="progressbar" aria-label="Scorecard progress" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1"><div class="sl-pfill" id="sl-pfill"></div></div>
+</div>
+<div id="sl-q" aria-live="polite"></div>
+<div class="sl-actions">
+<button type="button" class="sl-ghost" id="sl-back">Back</button>
+<button type="button" class="button" id="sl-next" disabled>Next</button>
+</div>
+<p class="sl-nhint" id="sl-nhint" aria-live="polite"></p>
+</div>
+<div id="sl-results" hidden></div>
 </div></div></section>
 <section class="blk"><div class="wrap">
 <!-- Launch Pack v3, block 03. Ad spend and M-Pesa figures as the pack gives them ("confirmed by the founder", pack
@@ -126,5 +143,6 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 <script src="/webinar-config.js"></script>
 <script src="/webinar.js"></script>
 <script src="/scorecard.js"></script>
+<script src="/scorecard-property.js"></script>
 </body>
 </html>
