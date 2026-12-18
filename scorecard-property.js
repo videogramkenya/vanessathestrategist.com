@@ -247,12 +247,13 @@
       h += '<button type="button" class="sl-slot" aria-pressed="false" data-label="' + esc(label) + '">' + esc(label) + '<small>30 minutes, on a call</small></button>';
     });
     h += '</div><a class="button sl-wa" id="slp-send" href="#" target="_blank" rel="noopener">Send my result on WhatsApp</a>';
-    h += '<p class="sl-wa-note">Neither time works? Send it anyway and say when you are free.</p></div>';
-    h += '<div class="sl-copy"><p class="sl-copyh">Or copy it and send it yourself</p><pre id="slp-msg"></pre><button type="button" class="sl-copybtn" id="slp-copy">Copy my result</button></div>';
+    h += '<p class="sl-wa-note">Neither time works? Send it anyway and say when you are free.</p>';
+    // Alex, 18 Dec 2026: no copy box; the message sits behind "See the message first", as on the shop scorecard.
+    h += '<details class="sl-preview"><summary>See the message first</summary><pre id="slp-msg"></pre></details></div>';
     h += '<button class="sl-ghost" type="button" id="slp-again">Start again</button>';
     stage.innerHTML = h;
 
-    var send = document.getElementById("slp-send"), pre = document.getElementById("slp-msg"), copy = document.getElementById("slp-copy");
+    var send = document.getElementById("slp-send"), pre = document.getElementById("slp-msg");
     function refresh() {
       var sess = root.WEBINAR_SESSION || {};
       var text = summary(state.branch, state.pick, r, chosen, sess.ad, sess.lead_id);
@@ -270,15 +271,6 @@
       });
     });
     send.addEventListener("click", function () { track("scorecard_whatsapp_click", { branch: state.branch, worst_1: r.worst[0].name, slot: chosen || "none" }); });
-    copy.addEventListener("click", function () {
-      function done() { copy.textContent = "Copied"; setTimeout(function () { copy.textContent = "Copy my result"; }, 1800); }
-      function selectFallback() {
-        try { var rg = document.createRange(); rg.selectNodeContents(pre); var sel = root.getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (e) {}
-        copy.textContent = "Selected, press copy";
-        setTimeout(function () { copy.textContent = "Copy my result"; }, 2600);
-      }
-      try { navigator.clipboard.writeText(pre.textContent).then(done, selectFallback); } catch (e) { selectFallback(); }
-    });
     document.getElementById("slp-again").addEventListener("click", function () {
       state = { branch: null, pick: [], idx: 0 }; keepCode(""); render(); keepInView();
     });
